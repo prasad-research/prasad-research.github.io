@@ -93,11 +93,11 @@
         <h2 class="people-section-title">Masters Students</h2>
         <div id="masters-grid" class="people-grid"></div>
 
-        <h2 class="people-section-title">Intern Students</h2>
-        <div id="intern-grid" class="people-grid"></div>
-
         <h2 class="people-section-title">Project Staff</h2>
         <div id="staff-grid" class="people-grid"></div>
+
+        <h2 class="people-section-title">Intern Students</h2>
+        <ul id="intern-list" class="alumni-list" style="line-height: 2;"></ul>
 
         <h2 class="people-section-title">Alumni</h2>
         <ul id="alumni-list" class="alumni-list" style="line-height: 2;"></ul>
@@ -125,15 +125,17 @@
             const containers = {
                 'PhD': document.getElementById('phd-grid'),
                 'Masters': document.getElementById('masters-grid'),
-                'Intern': document.getElementById('intern-grid'),
                 'Staff': document.getElementById('staff-grid'),
+                'Intern': document.getElementById('intern-list'),
                 'Alumni': document.getElementById('alumni-list'),
                 'Ex-Staff': document.getElementById('exstaff-list')
             };
 
+            const listRoles = ['Intern', 'Alumni', 'Ex-Staff'];
+
             data.forEach(person => {
-                if (person.Role === 'Alumni' || person.Role === 'Ex-Staff') {
-                    const li = `<li><strong>${person.Name}</strong> — ${person.Details || ''}</li>`;
+                if (listRoles.includes(person.Role)) {
+                    const li = `<li><strong>${person.Name}</strong>${person.Details ? ' — ' + person.Details : ''}</li>`;
                     containers[person.Role].innerHTML += li;
                 } else {
                     // FIX: Ensure path uses capital 'People' regardless of Excel entry
