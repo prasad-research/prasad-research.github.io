@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>People | AI/ML Research Group</title>
+    <title>People | L.O.V.E. Lab Group</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -93,16 +93,22 @@
         <h2 class="people-section-title">Masters Students</h2>
         <div id="masters-grid" class="people-grid"></div>
 
+        <h2 class="people-section-title">Intern Students</h2>
+        <div id="intern-grid" class="people-grid"></div>
+
         <h2 class="people-section-title">Project Staff</h2>
         <div id="staff-grid" class="people-grid"></div>
 
         <h2 class="people-section-title">Alumni</h2>
         <ul id="alumni-list" class="alumni-list" style="line-height: 2;"></ul>
+
+        <h2 class="people-section-title">Ex-Staff</h2>
+        <ul id="exstaff-list" class="alumni-list" style="line-height: 2;"></ul>
     </div>
 </section>
 
 <footer class="footer">
-    <div class="container"><p>© 2025 AI/ML Research Group, IIT Goa</p></div>
+    <div class="container"><p>© 2025 L.O.V.E. Lab Group, IIT Goa</p></div>
 </footer>
 
 <script>
@@ -119,14 +125,16 @@
             const containers = {
                 'PhD': document.getElementById('phd-grid'),
                 'Masters': document.getElementById('masters-grid'),
+                'Intern': document.getElementById('intern-grid'),
                 'Staff': document.getElementById('staff-grid'),
-                'Alumni': document.getElementById('alumni-list')
+                'Alumni': document.getElementById('alumni-list'),
+                'Ex-Staff': document.getElementById('exstaff-list')
             };
 
             data.forEach(person => {
-                if (person.Role === 'Alumni') {
+                if (person.Role === 'Alumni' || person.Role === 'Ex-Staff') {
                     const li = `<li><strong>${person.Name}</strong> — ${person.Details || ''}</li>`;
-                    containers['Alumni'].innerHTML += li;
+                    containers[person.Role].innerHTML += li;
                 } else {
                     // FIX: Ensure path uses capital 'People' regardless of Excel entry
                     let rawPath = person.Image || 'images/People/default.jpg';
