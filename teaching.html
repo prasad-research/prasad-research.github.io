@@ -1,180 +1,585 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Teaching | L.O.V.E. Lab</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-
-    <style>
-        .teaching-bubbles {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .teaching-bubble {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 10px 22px;
-            border-radius: 9999px;
-            font-family: 'Inter', sans-serif;
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            text-decoration: none;
-            line-height: 1.2;
-            transition: transform 0.15s ease, filter 0.15s ease;
-        }
-
-        a.teaching-bubble:hover {
-            transform: translateY(-1px);
-            filter: brightness(0.96);
-        }
-
-        /* Pastel palette matching the reference bubbles */
-        .bubble-amber {
-            background-color: #FEF3C7;
-            color: #92400E;
-        }
-
-        .bubble-green {
-            background-color: #DCFCE7;
-            color: #0F6A4A;
-        }
-
-        .bubble-blue {
-            background-color: #DBEAFE;
-            color: #1D4ED8;
-        }
-
-        .bubble-purple {
-            background-color: #EFEAFF;
-            color: #6D28D9;
-        }
-
-        .bubble-teal {
-            background-color: #CCFBF1;
-            color: #0F766E;
-        }
-
-        .teaching-status {
-            font-family: 'Inter', sans-serif;
-            font-size: 15px;
-            color: #555;
-        }
-    </style>
-</head>
-
-<body>
-
-<header class="navbar">
-    <div class="container nav-container">
-        <div class="logo">
-            <a href="index.html"><img src="images/logo.png" alt="L.O.V.E. Lab" class="nav-logo"></a>
-        </div>
-        <nav>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="publications.html">Publications</a></li>
-                <li><a href="projects.html">Projects</a></li>
-                <li><a href="news.html">News</a></li>
-                <li><a href="teaching.html" class="active">Teaching</a></li>
-                <li><a href="people.html">People</a></li>
-                <li><a href="datasets.html">Datasets</a></li>
-            </ul>
-        </nav>
-    </div>
-</header>
-
-<section class="section">
-    <div class="container">
-        <h1 style="font-size:32px; font-weight:600; margin-bottom:30px;">Teaching</h1>
-
-        <div class="teaching-bubbles" id="teaching-container">
-            <span class="teaching-status">Loading teaching records...</span>
-        </div>
-    </div>
-</section>
-
-<footer class="footer">
-    <div class="container"><p>© 2026 L.O.V.E. Lab, IIT Goa</p></div>
-</footer>
-
-<script>
-    const BUBBLE_THEMES = [
-        'bubble-amber',
-        'bubble-green',
-        'bubble-blue',
-        'bubble-purple',
-        'bubble-teal'
-    ];
-
-    async function loadTeaching() {
-        const container = document.getElementById('teaching-container');
-
-        try {
-            const response = await fetch('./data/teaching.xlsx');
-            if (!response.ok) throw new Error('Teaching Excel file not found');
-
-            const arrayBuffer = await response.arrayBuffer();
-            const workbook = XLSX.read(arrayBuffer, { cellDates: true });
-            const sheet = workbook.Sheets[workbook.SheetNames[0]];
-            const data = XLSX.utils.sheet_to_json(sheet, { raw: false });
-
-            container.innerHTML = '';
-
-            if (!data.length) {
-                container.innerHTML = '<span class="teaching-status">No teaching records found.</span>';
-                return;
-            }
-
-            data.forEach((item, index) => {
-                const title = (item.Title || '').trim();
-                if (!title) return;
-
-                const themeClass = BUBBLE_THEMES[index % BUBBLE_THEMES.length];
-
-                // Build hover tooltip with optional Term, Venue, and Link label
-                const metaParts = [];
-                if (item.Term) metaParts.push(item.Term.trim());
-                if (item.Venue) metaParts.push(item.Venue.trim());
-                if (item.Link1_Text) metaParts.push(item.Link1_Text.trim());
-                const tooltip = metaParts.join(' · ');
-
-                const url = (item.Link1_Url || '').trim();
-                const el = document.createElement(url ? 'a' : 'span');
-                el.className = `teaching-bubble ${themeClass}`;
-                el.textContent = title;
-
-                if (tooltip) {
-                    el.title = tooltip;
-                }
-
-                if (url) {
-                    el.href = url;
-                    el.target = '_blank';
-                    el.rel = 'noopener noreferrer';
-                }
-
-                container.appendChild(el);
-            });
-
-        } catch (error) {
-            console.error(error);
-            container.innerHTML = '<span class="teaching-status">Error loading teaching data.</span>';
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teaching | IIT Goa</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0969da;
+      --accent-hover: #0550ae;
+      --accent-soft: #eff6ff;
+      --badge-ongoing-bg: #dcfce7;
+      --badge-ongoing-text: #166534;
+      --badge-past-bg: #f1f5f9;
+      --badge-past-text: #475569;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
     }
 
-    window.addEventListener('DOMContentLoaded', loadTeaching);
-</script>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 20px 64px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .page-header h1 {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 680px;
+    }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Filters */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .toolbar h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: #cbd5e1;
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    /* Interactive Course Pills */
+    .pill-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+    }
+
+    .pill-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .pill-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill-bubble {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-bubble:hover {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    .pill-bubble.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Expandable Detail Card */
+    .course-details {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #bfdbfe;
+      background: var(--accent-soft);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .course-details[hidden] {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .detail-header h3 {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-ongoing {
+      background: var(--badge-ongoing-bg);
+      color: var(--badge-ongoing-text);
+    }
+
+    .status-past {
+      background: var(--badge-past-bg);
+      color: var(--badge-past-text);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .detail-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .detail-item-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-item-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* Full Course Table */
+    .table-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .table-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    thead th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    /* Footer */
+    .page-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    @media (max-width: 600px) {
+      .pill-section {
+        padding: 18px;
+      }
+
+      thead th,
+      tbody td {
+        padding: 12px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <span class="eyebrow">Academics</span>
+      <h1>Teaching</h1>
+      <p>
+        Courses taught across undergraduate, postgraduate, and doctoral levels at
+        IIT Goa, spanning computer vision, machine learning, ocean AI, operating
+        systems, and responsible AI.
+      </p>
+    </header>
+
+    <section class="stats-grid" aria-label="Teaching summary">
+      <div class="stat-card">
+        <div class="stat-value" id="statTotal">6</div>
+        <div class="stat-label">Total Courses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statOngoing">3</div>
+        <div class="stat-label">Ongoing Courses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">UG / PG / PhD</div>
+        <div class="stat-label">Levels Taught</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">IIT Goa</div>
+        <div class="stat-label">Institution</div>
+      </div>
+    </section>
+
+    <section class="pill-section" aria-label="Interactive course explorer">
+      <div class="toolbar">
+        <h2>Explore Courses</h2>
+        <div class="filter-group" id="filterButtons">
+          <button class="filter-btn active" data-filter="All">All</button>
+          <button class="filter-btn" data-filter="Ongoing">Ongoing</button>
+          <button class="filter-btn" data-filter="Undergraduate">Undergraduate</button>
+          <button class="filter-btn" data-filter="Postgraduate">Postgraduate</button>
+          <button class="filter-btn" data-filter="PhD">PhD</button>
+        </div>
+      </div>
+
+      <p class="pill-hint">Click any course pill below to view its term, target audience, and venue.</p>
+
+      <div class="pill-container" id="coursePills"></div>
+
+      <div class="course-details" id="courseDetails" hidden>
+        <div class="detail-header">
+          <h3 id="detailTitle"></h3>
+          <span class="status-badge" id="detailStatus"></span>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-item-label">Term</div>
+            <div class="detail-item-value" id="detailTerm"></div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-item-label">Offered To</div>
+            <div class="detail-item-value" id="detailOfferedTo"></div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-item-label">Venue</div>
+            <div class="detail-item-value" id="detailVenue"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-section" aria-label="Complete course list">
+      <div class="table-header">
+        <h2>Course Overview</h2>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th>Term</th>
+              <th>Offered To</th>
+              <th>Venue</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="courseTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>&copy; <span id="year"></span> IIT Goa &middot; Teaching Portfolio</p>
+    </footer>
+  </main>
+
+  <script>
+    const courses = [
+      {
+        title: "Digital Image Processing with Python",
+        term: "Since Spring 2026",
+        offeredTo: "Undergraduate and Postgraduate",
+        venue: "IIT Goa",
+        ongoing: true
+      },
+      {
+        title: "Deep Learning for Computer Vision",
+        term: "Since Spring 2023",
+        offeredTo: "Undergraduate and Postgraduate",
+        venue: "IIT Goa",
+        ongoing: true
+      },
+      {
+        title: "Ocean Vision AI",
+        term: "Since Autumn 2025",
+        offeredTo: "Undergraduate and Postgraduate",
+        venue: "IIT Goa",
+        ongoing: true
+      },
+      {
+        title: "Machine Learning",
+        term: "Spring 2025",
+        offeredTo: "Postgraduate",
+        venue: "IIT Goa",
+        ongoing: false
+      },
+      {
+        title: "Operating System",
+        term: "Autumn 2023",
+        offeredTo: "Undergraduate",
+        venue: "IIT Goa",
+        ongoing: false
+      },
+      {
+        title: "Responsible and Safe AI System",
+        term: "Autumn 2024",
+        offeredTo: "PhD",
+        venue: "IIT Goa",
+        ongoing: false
+      }
+    ];
+
+    const pillContainer = document.getElementById("coursePills");
+    const detailsCard = document.getElementById("courseDetails");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailTerm = document.getElementById("detailTerm");
+    const detailOfferedTo = document.getElementById("detailOfferedTo");
+    const detailVenue = document.getElementById("detailVenue");
+    const detailStatus = document.getElementById("detailStatus");
+    const tableBody = document.getElementById("courseTableBody");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+    document.getElementById("statTotal").textContent = courses.length;
+    document.getElementById("statOngoing").textContent = courses.filter(c => c.ongoing).length;
+
+    let currentFilter = "All";
+    let activeTitle = null;
+
+    function getFilteredCourses() {
+      if (currentFilter === "All") return courses;
+      if (currentFilter === "Ongoing") return courses.filter(c => c.ongoing);
+      return courses.filter(c => c.offeredTo.includes(currentFilter));
+    }
+
+    function showDetails(course) {
+      detailTitle.textContent = course.title;
+      detailTerm.textContent = course.term;
+      detailOfferedTo.textContent = course.offeredTo;
+      detailVenue.textContent = course.venue;
+      detailStatus.textContent = course.ongoing ? "Ongoing" : "Completed";
+      detailStatus.className = "status-badge " + (course.ongoing ? "status-ongoing" : "status-past");
+      detailsCard.hidden = false;
+    }
+
+    function render() {
+      const filtered = getFilteredCourses();
+
+      // Render pills
+      pillContainer.innerHTML = "";
+      if (!filtered.some(c => c.title === activeTitle)) {
+        activeTitle = null;
+        detailsCard.hidden = true;
+      }
+
+      filtered.forEach(course => {
+        const btn = document.createElement("button");
+        btn.className = "pill-bubble" + (course.title === activeTitle ? " active" : "");
+        btn.textContent = course.title;
+
+        btn.addEventListener("click", () => {
+          if (activeTitle === course.title) {
+            activeTitle = null;
+            detailsCard.hidden = true;
+          } else {
+            activeTitle = course.title;
+            showDetails(course);
+          }
+          render();
+        });
+
+        pillContainer.appendChild(btn);
+      });
+
+      // Render table
+      tableBody.innerHTML = "";
+      filtered.forEach(course => {
+        const tr = document.createElement("tr");
+        const statusClass = course.ongoing ? "status-ongoing" : "status-past";
+        const statusText = course.ongoing ? "Ongoing" : "Completed";
+        tr.innerHTML = `
+          <td><strong>${course.title}</strong></td>
+          <td>${course.term}</td>
+          <td>${course.offeredTo}</td>
+          <td>${course.venue}</td>
+          <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    // Open the first course by default so the page feels immediately rich
+    activeTitle = courses[0].title;
+    showDetails(courses[0]);
+    render();
+  </script>
 </body>
 </html>
