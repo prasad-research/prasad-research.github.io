@@ -5,8 +5,208 @@
     <title>Publications | L.O.V.E. Lab</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="assets/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #111827;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+        }
+
+        .pub-page-intro {
+            color: #6b7280;
+            font-size: 15px;
+            margin-top: -12px;
+            margin-bottom: 24px;
+        }
+
+        .pub-page-intro a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .pub-page-intro a:hover {
+            text-decoration: underline;
+        }
+
+        /* Search & Filter Controls */
+        .pub-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        #pubFilter {
+            padding: 10px 14px;
+            width: 320px;
+            max-width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #pubFilter:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .pub-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pub-filter-btn {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pub-filter-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .pub-filter-btn.active {
+            background: #111827;
+            color: #ffffff;
+            border-color: #111827;
+        }
+
+        .pub-count {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 18px;
+        }
+
+        /* Year Grouping */
+        .year-block {
+            position: relative;
+            margin-bottom: 44px;
+        }
+
+        .year-heading {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 6px;
+            margin: 0 0 16px 0;
+        }
+
+        .pub-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Publication Card */
+        .pub-item {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-left: 5px solid #2563eb;
+            border-radius: 10px;
+            padding: 16px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .pub-item:hover {
+            transform: translateX(3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        .pub-item.type-journal { border-left-color: #7c3aed; }
+        .pub-item.type-conference { border-left-color: #2563eb; }
+        .pub-item.type-other { border-left-color: #6b7280; }
+
+        .pub-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .pub-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .pill-journal { background: #ede9fe; color: #5b21b6; }
+        .pill-conference { background: #dbeafe; color: #1e40af; }
+        .pill-other { background: #f3f4f6; color: #374151; }
+        .pill-award { background: #d1fae5; color: #065f46; }
+        .pill-status { background: #fef3c7; color: #92400e; }
+
+        .pub-title {
+            margin: 0 0 6px 0;
+            font-size: 15.5px;
+            font-weight: 600;
+            color: #111827;
+            line-height: 1.45;
+        }
+
+        .pub-authors {
+            margin: 0 0 4px 0;
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .pub-venue {
+            margin: 0;
+            font-size: 13.5px;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .pub-actions {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pub-btn {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            color: #111827;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .pub-btn:hover {
+            background: #e5e7eb;
+        }
+    </style>
 </head>
 
 <body>
@@ -32,14 +232,31 @@
 
 <section class="section">
     <div class="container">
-        <h1 style="font-size:32px; font-weight:600; margin-bottom:20px;">Publications</h1>
+        <h1 style="font-size:32px; font-weight:600; margin-bottom:18px;">Publications</h1>
+        <p class="pub-page-intro">
+            International journal, conference, and book publications from L.O.V.E. Lab, IIT Goa.
+            Reference archive:
+            <a href="https://sites.google.com/site/shitalap1/publications" target="_blank" rel="noopener noreferrer">
+                Shitala Prasad — Publications
+            </a>.
+        </p>
 
-        <input type="text" id="pubFilter" placeholder="Search title, author, or year..." 
-               style="padding:10px 12px; width:300px; border:1px solid #d1d5db; border-radius:6px; margin-bottom:40px;" 
-               onkeyup="filterPublications()">
+        <div class="pub-controls">
+            <input type="text" id="pubFilter"
+                   placeholder="Search title, author, venue, or year..."
+                   onkeyup="renderPublications()">
 
+            <div class="pub-filters" id="pubFilters">
+                <button type="button" class="pub-filter-btn active" onclick="setCategory('all', this)">All</button>
+                <button type="button" class="pub-filter-btn" onclick="setCategory('Journal', this)">Journal</button>
+                <button type="button" class="pub-filter-btn" onclick="setCategory('Conference', this)">Conference</button>
+                <button type="button" class="pub-filter-btn" onclick="setCategory('award', this)">Awarded</button>
+            </div>
+        </div>
+
+        <div id="pub-count" class="pub-count"></div>
         <div id="publications-container">
-            <p>Loading publications...</p>
+            <p style="color:#6b7280;">Loading publications...</p>
         </div>
     </div>
 </section>
@@ -49,90 +266,135 @@
 </footer>
 
 <script>
+    let allPublications = [];
+    let activeCategory = "all";
+
+    function isValidUrl(val) {
+        if (!val) return false;
+        const s = String(val).trim();
+        return s !== "" && s !== "#" && s.toLowerCase() !== "nan";
+    }
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function normalizeType(rawType) {
+        const t = String(rawType || "").trim();
+        if (/^journal$/i.test(t)) return "Journal";
+        if (/^conference$/i.test(t)) return "Conference";
+        return t || "Other";
+    }
+
+    function setCategory(category, btnEl) {
+        activeCategory = category;
+        document.querySelectorAll(".pub-filter-btn").forEach(btn => btn.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+        renderPublications();
+    }
+
+    function renderPublications() {
+        const container = document.getElementById("publications-container");
+        const countEl = document.getElementById("pub-count");
+        const query = (document.getElementById("pubFilter").value || "").toLowerCase().trim();
+
+        const filtered = allPublications.filter(pub => {
+            const typeNorm = normalizeType(pub.Type);
+            const hasAward = isValidUrl(pub.Award);
+
+            const catMatch =
+                activeCategory === "all" ||
+                (activeCategory === "award" && hasAward) ||
+                typeNorm === activeCategory;
+
+            const haystack = `${pub.Title || ""} ${pub.Authors || ""} ${pub.Source || ""} ${pub.Publisher || ""} ${pub.Year || ""} ${pub.Award || ""}`.toLowerCase();
+            const queryMatch = !query || haystack.includes(query);
+
+            return catMatch && queryMatch;
+        });
+
+        countEl.textContent = `Showing ${filtered.length} of ${allPublications.length} publications`;
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<p style="color:#6b7280;">No matching publications found.</p>`;
+            return;
+        }
+
+        const grouped = filtered.reduce((acc, pub) => {
+            const rawYear = pub.Year !== undefined && pub.Year !== null ? String(pub.Year).trim() : "";
+            const y = rawYear && rawYear.toLowerCase() !== "nan" ? String(parseInt(rawYear, 10) || rawYear) : "Other";
+            acc[y] = acc[y] || [];
+            acc[y].push(pub);
+            return acc;
+        }, {});
+
+        const years = Object.keys(grouped).sort((a, b) => {
+            if (a === "Other") return 1;
+            if (b === "Other") return -1;
+            return Number(b) - Number(a);
+        });
+
+        container.innerHTML = years.map(year => `
+            <div class="year-block" data-year="${escapeHtml(year)}">
+                <h2 class="year-heading">${escapeHtml(year)}</h2>
+                <div class="pub-list">
+                    ${grouped[year].map(pub => {
+                        const typeNorm = normalizeType(pub.Type);
+                        const typeClass = typeNorm === "Journal" ? "journal" : (typeNorm === "Conference" ? "conference" : "other");
+                        const source = pub.Source || pub.Publisher || "";
+                        const volText = pub.Volume && !String(source).includes(String(pub.Volume)) ? ` (Vol. ${escapeHtml(pub.Volume)})` : "";
+                        const articleUrl = isValidUrl(pub.ArticleURL) ? String(pub.ArticleURL).trim() : (isValidUrl(pub.FullTextURL) ? String(pub.FullTextURL).trim() : "");
+                        const doi = isValidUrl(pub.DOI) ? String(pub.DOI).trim() : "";
+                        const award = isValidUrl(pub.Award) ? String(pub.Award).trim() : "";
+                        const status = isValidUrl(pub.Status) ? String(pub.Status).trim() : "";
+
+                        return `
+                        <div class="pub-item type-${typeClass}">
+                            <div class="pub-meta">
+                                ${typeNorm !== "Other" ? `<span class="pub-pill pill-${typeClass}">${escapeHtml(typeNorm)}</span>` : ""}
+                                ${award ? `<span class="pub-pill pill-award">🏆 ${escapeHtml(award)}</span>` : ""}
+                                ${status ? `<span class="pub-pill pill-status">${escapeHtml(status)}</span>` : ""}
+                            </div>
+                            <p class="pub-title">${escapeHtml(pub.Title)}</p>
+                            <p class="pub-authors">${escapeHtml(pub.Authors)}</p>
+                            <p class="pub-venue">${escapeHtml(source)}${volText}</p>
+                            ${(articleUrl || doi) ? `
+                            <div class="pub-actions">
+                                ${articleUrl ? `<a class="pub-btn" href="${escapeHtml(articleUrl)}" target="_blank" rel="noopener noreferrer">PDF / Link</a>` : ""}
+                                ${doi ? `<a class="pub-btn" href="https://doi.org/${escapeHtml(doi)}" target="_blank" rel="noopener noreferrer">DOI</a>` : ""}
+                            </div>` : ""}
+                        </div>`;
+                    }).join("")}
+                </div>
+            </div>
+        `).join("");
+    }
+
     async function loadPublications() {
+        const container = document.getElementById("publications-container");
         try {
-            const response = await fetch('./data/publications.xlsx');
-            
+            const response = await fetch("./data/publications.xlsx");
             if (!response.ok) {
-                throw new Error(`Could not find publications.xlsx (Status: ${response.status}).`);
+                throw new Error(`Could not find ./data/publications.xlsx (Status: ${response.status}).`);
             }
 
             const arrayBuffer = await response.arrayBuffer();
-            const data = new Uint8Array(arrayBuffer);
-            const workbook = XLSX.read(data, { type: 'array' });
-            const publicationsData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+            const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array" });
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            allPublications = XLSX.utils.sheet_to_json(sheet, { defval: "" });
 
-            const container = document.getElementById('publications-container');
-            
-            if (publicationsData.length === 0) {
-                container.innerHTML = "<p>No publications found.</p>";
-                return;
-            }
-
-            const grouped = publicationsData.reduce((acc, pub) => {
-                const y = pub.Year || "Other";
-                acc[y] = acc[y] || [];
-                acc[y].push(pub);
-                return acc;
-            }, {});
-
-            const years = Object.keys(grouped).sort((a, b) => b - a);
-
-            container.innerHTML = years.map(year => `
-                <div class="year-block" data-year="${year}" style="position: relative; margin-bottom:60px;">
-                    <span style="position:absolute; right:0; top:-10px; font-size:26px; color:#e5e7eb; font-weight:600;">
-                        ${year}
-                    </span>
-                    ${grouped[year].map(pub => {
-                        const url = pub.ArticleURL || pub.FullTextURL;
-                        const hasUrl = url && url !== "#" && url.trim() !== "";
-                        const source = pub.Source || pub.Publisher || "";
-                        
-                        return `
-                        <div class="publication pub-item" data-year="${year}">
-                            ${pub.Type ? `<span class="badge">${pub.Type}</span>` : ''}
-                            <p>
-                                <strong>${pub.Title || ''}</strong><br>
-                                ${pub.Authors || ''}<br>
-                                <em>${source} ${pub.Volume ? `(Vol. ${pub.Volume})` : ''}</em>
-                            </p>
-                            <div style="margin-top:8px;">
-                                ${hasUrl ? `<button class="pub-btn" onclick="window.open('${url}', '_blank')">PDF/LINK</button>` : ''}
-                                ${pub.DOI ? `<button class="pub-btn" onclick="window.open('https://doi.org/${pub.DOI}', '_blank')">DOI</button>` : ''}
-                            </div>
-                        </div>
-                    `}).join('')}
-                </div>
-            `).join('');
-
+            renderPublications();
         } catch (err) {
-            console.error("Initialization Error:", err);
-            document.getElementById('publications-container').innerHTML = 
-                `<p style="color:red;">Error: ${err.message}</p>`;
+            console.error("Error loading publications.xlsx:", err);
+            container.innerHTML = `<p style="color:#dc2626;">Error loading publications: ${escapeHtml(err.message)}</p>`;
         }
     }
 
-    function filterPublications() {
-        const query = document.getElementById('pubFilter').value.toLowerCase().trim();
-        const blocks = document.querySelectorAll('.year-block');
-
-        blocks.forEach(block => {
-            const year = (block.getAttribute('data-year') || '').toLowerCase();
-            const items = block.querySelectorAll('.pub-item');
-            let visibleCount = 0;
-
-            items.forEach(item => {
-                const text = item.innerText.toLowerCase();
-                const match = text.includes(query) || year.includes(query);
-                item.style.display = match ? '' : 'none';
-                if (match) visibleCount++;
-            });
-
-            block.style.display = visibleCount > 0 ? '' : 'none';
-        });
-    }
-
-    window.addEventListener('DOMContentLoaded', loadPublications);
+    window.addEventListener("DOMContentLoaded", loadPublications);
 </script>
 
 </body>
