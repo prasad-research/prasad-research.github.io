@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teaching | IIT Goa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teaching | L.O.V.E. Lab</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
   <style>
     :root {
       --bg: #f8fafc;
@@ -22,26 +25,22 @@
       --radius: 14px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
       line-height: 1.6;
-      padding: 32px 20px 64px;
     }
 
-    .container {
+    .teaching-wrapper {
       max-width: 960px;
       margin: 0 auto;
+      padding: 0 20px 64px;
+      box-sizing: border-box;
     }
 
-    /* Header */
+    /* Page Header */
     .page-header {
       margin-bottom: 28px;
     }
@@ -60,13 +59,14 @@
       font-size: clamp(28px, 4vw, 38px);
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 10px;
+      margin: 0 0 10px 0;
     }
 
     .page-header p {
       color: var(--muted);
       font-size: 16px;
       max-width: 680px;
+      margin: 0;
     }
 
     /* Stats Strip */
@@ -110,6 +110,7 @@
     .toolbar h2 {
       font-size: 18px;
       font-weight: 600;
+      margin: 0;
     }
 
     .filter-group {
@@ -154,7 +155,7 @@
     .pill-hint {
       font-size: 13px;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin: 0 0 14px 0;
     }
 
     .pill-container {
@@ -225,6 +226,7 @@
       font-size: 19px;
       font-weight: 600;
       color: var(--text);
+      margin: 0;
     }
 
     .status-badge {
@@ -290,6 +292,7 @@
     .table-header h2 {
       font-size: 18px;
       font-weight: 600;
+      margin: 0;
     }
 
     .table-wrapper {
@@ -328,14 +331,6 @@
       background: #f8fafc;
     }
 
-    /* Footer */
-    .page-footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 40px;
-    }
-
     @media (max-width: 600px) {
       .pill-section {
         padding: 18px;
@@ -349,8 +344,31 @@
   </style>
 </head>
 <body>
-  <main class="container">
-    <header class="page-header">
+
+<header class="navbar">
+  <div class="container nav-container">
+    <div class="logo">
+      <a href="index.html">
+        <img src="images/logo.png" alt="L.O.V.E. Lab" class="nav-logo">
+      </a>
+    </div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="publications.html">Publications</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="news.html">News</a></li>
+        <li><a href="teaching.html" class="active">Teaching</a></li>
+        <li><a href="people.html">People</a></li>
+        <li><a href="datasets.html">Datasets</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="teaching-wrapper">
+    <div class="page-header">
       <span class="eyebrow">Academics</span>
       <h1>Teaching</h1>
       <p>
@@ -358,9 +376,9 @@
         IIT Goa, spanning computer vision, machine learning, ocean AI, operating
         systems, and responsible AI.
       </p>
-    </header>
+    </div>
 
-    <section class="stats-grid" aria-label="Teaching summary">
+    <div class="stats-grid" aria-label="Teaching summary">
       <div class="stat-card">
         <div class="stat-value" id="statTotal">6</div>
         <div class="stat-label">Total Courses</div>
@@ -377,17 +395,17 @@
         <div class="stat-value">IIT Goa</div>
         <div class="stat-label">Institution</div>
       </div>
-    </section>
+    </div>
 
-    <section class="pill-section" aria-label="Interactive course explorer">
+    <div class="pill-section" aria-label="Interactive course explorer">
       <div class="toolbar">
         <h2>Explore Courses</h2>
         <div class="filter-group" id="filterButtons">
-          <button class="filter-btn active" data-filter="All">All</button>
-          <button class="filter-btn" data-filter="Ongoing">Ongoing</button>
-          <button class="filter-btn" data-filter="Undergraduate">Undergraduate</button>
-          <button class="filter-btn" data-filter="Postgraduate">Postgraduate</button>
-          <button class="filter-btn" data-filter="PhD">PhD</button>
+          <button type="button" class="filter-btn active" data-filter="All">All</button>
+          <button type="button" class="filter-btn" data-filter="Ongoing">Ongoing</button>
+          <button type="button" class="filter-btn" data-filter="Undergraduate">Undergraduate</button>
+          <button type="button" class="filter-btn" data-filter="Postgraduate">Postgraduate</button>
+          <button type="button" class="filter-btn" data-filter="PhD">PhD</button>
         </div>
       </div>
 
@@ -415,9 +433,9 @@
           </div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <section class="table-section" aria-label="Complete course list">
+    <div class="table-section" aria-label="Complete course list">
       <div class="table-header">
         <h2>Course Overview</h2>
       </div>
@@ -435,151 +453,152 @@
           <tbody id="courseTableBody"></tbody>
         </table>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <footer class="page-footer">
-      <p>&copy; <span id="year"></span> IIT Goa &middot; Teaching Portfolio</p>
-    </footer>
-  </main>
+<footer class="footer">
+  <div class="container">
+    <p>© 2026 L.O.V.E. Lab, IIT Goa</p>
+  </div>
+</footer>
 
-  <script>
-    const courses = [
-      {
-        title: "Digital Image Processing with Python",
-        term: "Since Spring 2026",
-        offeredTo: "Undergraduate and Postgraduate",
-        venue: "IIT Goa",
-        ongoing: true
-      },
-      {
-        title: "Deep Learning for Computer Vision",
-        term: "Since Spring 2023",
-        offeredTo: "Undergraduate and Postgraduate",
-        venue: "IIT Goa",
-        ongoing: true
-      },
-      {
-        title: "Ocean Vision AI",
-        term: "Since Autumn 2025",
-        offeredTo: "Undergraduate and Postgraduate",
-        venue: "IIT Goa",
-        ongoing: true
-      },
-      {
-        title: "Machine Learning",
-        term: "Spring 2025",
-        offeredTo: "Postgraduate",
-        venue: "IIT Goa",
-        ongoing: false
-      },
-      {
-        title: "Operating System",
-        term: "Autumn 2023",
-        offeredTo: "Undergraduate",
-        venue: "IIT Goa",
-        ongoing: false
-      },
-      {
-        title: "Responsible and Safe AI System",
-        term: "Autumn 2024",
-        offeredTo: "PhD",
-        venue: "IIT Goa",
-        ongoing: false
-      }
-    ];
+<script>
+  const courses = [
+    {
+      title: "Digital Image Processing with Python",
+      term: "Since Spring 2026",
+      offeredTo: "Undergraduate and Postgraduate",
+      venue: "IIT Goa",
+      ongoing: true
+    },
+    {
+      title: "Deep Learning for Computer Vision",
+      term: "Since Spring 2023",
+      offeredTo: "Undergraduate and Postgraduate",
+      venue: "IIT Goa",
+      ongoing: true
+    },
+    {
+      title: "Ocean Vision AI",
+      term: "Since Autumn 2025",
+      offeredTo: "Undergraduate and Postgraduate",
+      venue: "IIT Goa",
+      ongoing: true
+    },
+    {
+      title: "Machine Learning",
+      term: "Spring 2025",
+      offeredTo: "Postgraduate",
+      venue: "IIT Goa",
+      ongoing: false
+    },
+    {
+      title: "Operating System",
+      term: "Autumn 2023",
+      offeredTo: "Undergraduate",
+      venue: "IIT Goa",
+      ongoing: false
+    },
+    {
+      title: "Responsible and Safe AI System",
+      term: "Autumn 2024",
+      offeredTo: "PhD",
+      venue: "IIT Goa",
+      ongoing: false
+    }
+  ];
 
-    const pillContainer = document.getElementById("coursePills");
-    const detailsCard = document.getElementById("courseDetails");
-    const detailTitle = document.getElementById("detailTitle");
-    const detailTerm = document.getElementById("detailTerm");
-    const detailOfferedTo = document.getElementById("detailOfferedTo");
-    const detailVenue = document.getElementById("detailVenue");
-    const detailStatus = document.getElementById("detailStatus");
-    const tableBody = document.getElementById("courseTableBody");
-    const filterButtons = document.querySelectorAll(".filter-btn");
+  const pillContainer = document.getElementById("coursePills");
+  const detailsCard = document.getElementById("courseDetails");
+  const detailTitle = document.getElementById("detailTitle");
+  const detailTerm = document.getElementById("detailTerm");
+  const detailOfferedTo = document.getElementById("detailOfferedTo");
+  const detailVenue = document.getElementById("detailVenue");
+  const detailStatus = document.getElementById("detailStatus");
+  const tableBody = document.getElementById("courseTableBody");
+  const filterButtons = document.querySelectorAll(".filter-btn");
 
-    document.getElementById("year").textContent = new Date().getFullYear();
-    document.getElementById("statTotal").textContent = courses.length;
-    document.getElementById("statOngoing").textContent = courses.filter(c => c.ongoing).length;
+  document.getElementById("statTotal").textContent = courses.length;
+  document.getElementById("statOngoing").textContent = courses.filter(c => c.ongoing).length;
 
-    let currentFilter = "All";
-    let activeTitle = null;
+  let currentFilter = "All";
+  let activeTitle = null;
 
-    function getFilteredCourses() {
-      if (currentFilter === "All") return courses;
-      if (currentFilter === "Ongoing") return courses.filter(c => c.ongoing);
-      return courses.filter(c => c.offeredTo.includes(currentFilter));
+  function getFilteredCourses() {
+    if (currentFilter === "All") return courses;
+    if (currentFilter === "Ongoing") return courses.filter(c => c.ongoing);
+    return courses.filter(c => c.offeredTo.includes(currentFilter));
+  }
+
+  function showDetails(course) {
+    detailTitle.textContent = course.title;
+    detailTerm.textContent = course.term;
+    detailOfferedTo.textContent = course.offeredTo;
+    detailVenue.textContent = course.venue;
+    detailStatus.textContent = course.ongoing ? "Ongoing" : "Completed";
+    detailStatus.className = "status-badge " + (course.ongoing ? "status-ongoing" : "status-past");
+    detailsCard.hidden = false;
+  }
+
+  function render() {
+    const filtered = getFilteredCourses();
+
+    pillContainer.innerHTML = "";
+    if (!filtered.some(c => c.title === activeTitle)) {
+      activeTitle = null;
+      detailsCard.hidden = true;
     }
 
-    function showDetails(course) {
-      detailTitle.textContent = course.title;
-      detailTerm.textContent = course.term;
-      detailOfferedTo.textContent = course.offeredTo;
-      detailVenue.textContent = course.venue;
-      detailStatus.textContent = course.ongoing ? "Ongoing" : "Completed";
-      detailStatus.className = "status-badge " + (course.ongoing ? "status-ongoing" : "status-past");
-      detailsCard.hidden = false;
-    }
+    filtered.forEach(course => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill-bubble" + (course.title === activeTitle ? " active" : "");
+      btn.textContent = course.title;
 
-    function render() {
-      const filtered = getFilteredCourses();
-
-      // Render pills
-      pillContainer.innerHTML = "";
-      if (!filtered.some(c => c.title === activeTitle)) {
-        activeTitle = null;
-        detailsCard.hidden = true;
-      }
-
-      filtered.forEach(course => {
-        const btn = document.createElement("button");
-        btn.className = "pill-bubble" + (course.title === activeTitle ? " active" : "");
-        btn.textContent = course.title;
-
-        btn.addEventListener("click", () => {
-          if (activeTitle === course.title) {
-            activeTitle = null;
-            detailsCard.hidden = true;
-          } else {
-            activeTitle = course.title;
-            showDetails(course);
-          }
-          render();
-        });
-
-        pillContainer.appendChild(btn);
-      });
-
-      // Render table
-      tableBody.innerHTML = "";
-      filtered.forEach(course => {
-        const tr = document.createElement("tr");
-        const statusClass = course.ongoing ? "status-ongoing" : "status-past";
-        const statusText = course.ongoing ? "Ongoing" : "Completed";
-        tr.innerHTML = `
-          <td><strong>${course.title}</strong></td>
-          <td>${course.term}</td>
-          <td>${course.offeredTo}</td>
-          <td>${course.venue}</td>
-          <td><span class="status-badge ${statusClass}">${statusText}</span></td>
-        `;
-        tableBody.appendChild(tr);
-      });
-    }
-
-    filterButtons.forEach(btn => {
       btn.addEventListener("click", () => {
-        filterButtons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
+        if (activeTitle === course.title) {
+          activeTitle = null;
+          detailsCard.hidden = true;
+        } else {
+          activeTitle = course.title;
+          showDetails(course);
+        }
         render();
       });
+
+      pillContainer.appendChild(btn);
     });
 
-    // Open the first course by default so the page feels immediately rich
-    activeTitle = courses[0].title;
-    showDetails(courses[0]);
-    render();
-  </script>
+    tableBody.innerHTML = "";
+    filtered.forEach(course => {
+      const tr = document.createElement("tr");
+      const statusClass = course.ongoing ? "status-ongoing" : "status-past";
+      const statusText = course.ongoing ? "Ongoing" : "Completed";
+      tr.innerHTML = `
+        <td><strong>${course.title}</strong></td>
+        <td>${course.term}</td>
+        <td>${course.offeredTo}</td>
+        <td>${course.venue}</td>
+        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+      `;
+      tableBody.appendChild(tr);
+    });
+  }
+
+  filterButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      filterButtons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  activeTitle = courses[0].title;
+  showDetails(courses[0]);
+  render();
+</script>
+
 </body>
 </html>
