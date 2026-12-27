@@ -7,110 +7,128 @@
     <link rel="stylesheet" href="assets/css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-</head>
 
-<body>
-
-<header class="navbar">
-    <div class="container nav-container">
-        <div class="logo">
-            <a href="index.html"><img src="images/logo.png" alt="L.O.V.E. Lab" class="nav-logo"></a>
-        </div>
-        <nav>
-            <ul class="nav-links">
-                <li><a href="index.html" class="active">Home</a></li>
-                <li><a href="publications.html">Publications</a></li>
-                <li><a href="projects.html">Projects</a></li>
-                <li><a href="news.html">News</a></li>
-                <li><a href="teaching.html">Teaching</a></li>
-                <li><a href="people.html">People</a></li>
-                <li><a href="datasets.html">Datasets</a></li>
-            </ul>
-        </nav>
-    </div>
-</header>
-
-<section class="hero">
-    <div class="container hero-container">
-        <div class="hero-logo">
-            <img src="images/logo.png" alt="L.O.V.E. Lab Logo">
-        </div>
-        <div class="hero-text">
-            <p>
-                <a href="https://sites.google.com/site/shitalap1/" target="_blank" rel="noopener noreferrer">Prof. Shitala Prasad</a> is an Assistant Professor in the School of Mathematics and 
-                Computer Science at the <a href="https://iitgoa.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Goa</a>, where he leads the 
-                <strong>L.O.V.E. (Learning, Optimization, Vision and Exploratory) Lab</strong>, 
-                focused on advancing deep learning, computer vision, and intelligent perception systems. 
-                His research spans deep learning for real-world visual understanding, pattern recognition, biometrics, biomedical imaging, 
-                aerial and underwater vision, and AI-driven industrial applications. 
-                Before joining IIT Goa, Dr. Prasad served as Scientist II at the Visual Intelligence Department of the 
-                Institute for Infocomm Research (I2R), A*STAR, Singapore, and has held research and postdoctoral positions at 
-                leading institutions, including NTU Singapore and CNRS, France. With a Ph.D.
-                from the Indian Institute of Technology Roorkee, Dr. Prasad has made significant contributions to the 
-                fields of machine learning and vision through high-impact publications, 
-                interdisciplinary collaborations, and mentorship of students and researchers.
-            </p>
-        </div>
-    </div>  
-</section>
-
-<section class="section">
-    <div class="container">
-        <h2>Latest News</h2>
-        <ul class="news-list" id="news-container"></ul>
-        <a class="see-more" href="news.html">See more</a>
-    </div>
-</section>
-
-<section class="section section-light">
-    <div class="container">
-        <h2>Selected Publications</h2>
-        <div id="featured-pubs-container"></div>
-        <a class="see-more" href="publications.html">View all publications</a>
-    </div>
-</section>
-
-<footer class="footer">
-    <div class="container"><p>© 2026 L.O.V.E. Lab, IIT Goa</p></div>
-</footer>
-
-<script>
-    async function loadHomeData() {
-        try {
-            const response = await fetch('./data/home_data.xlsx');
-            const arrayBuffer = await response.arrayBuffer();
-            const workbook = XLSX.read(arrayBuffer, { cellDates: true });
-
-            const newsData = XLSX.utils.sheet_to_json(workbook.Sheets["News"], { raw: false });
-            const newsContainer = document.getElementById('news-container');
-            
-            newsContainer.innerHTML = newsData.slice(0, 3).map(item => `
-                <li>
-                    <span class="date">${item.Date || ''}</span>
-                    ${item.Content || ''}
-                    ${item.Link && item.Link !== '#' ? `<a href="${item.Link}" target="_blank" rel="noopener noreferrer">Click here</a>` : ''}
-                </li>
-            `).join('');
-
-            const pubData = XLSX.utils.sheet_to_json(workbook.Sheets["FeaturedPubs"], { raw: false });
-            const pubContainer = document.getElementById('featured-pubs-container');
-            pubContainer.innerHTML = pubData.map(pub => `
-                <div class="publication">
-                    <span class="badge">${pub.Badge || ''}</span>
-                    <p>
-                        <strong>${pub.Title || ''}</strong><br>
-                        ${pub.Authors || ''}
-                    </p>
-                </div>
-            `).join('');
-
-        } catch (err) {
-            console.error("Error loading home page data:", err);
+    <style>
+        /* Scrolling News Updates Box */
+        .news-ticker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
         }
-    }
 
-    window.addEventListener('DOMContentLoaded', loadHomeData);
-</script>
+        .news-ticker-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-</body>
-</html>
+        .news-toggle-btn {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            color: #374151;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .news-toggle-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .news-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .news-scroll-wrapper {
+            position: relative;
+            height: 440px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: #f9fafb;
+            padding: 12px 16px;
+        }
+
+        /* Subtle fade at top & bottom */
+        .news-scroll-wrapper::before,
+        .news-scroll-wrapper::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 28px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .news-scroll-wrapper::before {
+            top: 0;
+            background: linear-gradient(to bottom, #f9fafb, rgba(249, 250, 251, 0));
+        }
+
+        .news-scroll-wrapper::after {
+            bottom: 0;
+            background: linear-gradient(to top, #f9fafb, rgba(249, 250, 251, 0));
+        }
+
+        .news-scroll-track {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            animation: scrollNewsUp 48s linear infinite;
+        }
+
+        .news-scroll-wrapper:hover .news-scroll-track,
+        .news-scroll-wrapper.paused .news-scroll-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes scrollNewsUp {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        /* Individual Achievement Card */
+        .news-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-left: 5px solid #2563eb;
+            border-radius: 8px;
+            padding: 14px 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .news-card:hover {
+            transform: translateX(3px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.07);
+        }
+
+        .news-card-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .news-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .news-card
