@@ -5,8 +5,72 @@
     <title>Teaching | L.O.V.E. Lab</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="assets/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+    <style>
+        .teaching-bubbles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .teaching-bubble {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 22px;
+            border-radius: 9999px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            text-decoration: none;
+            line-height: 1.2;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        a.teaching-bubble:hover {
+            transform: translateY(-1px);
+            filter: brightness(0.96);
+        }
+
+        /* Pastel palette matching the reference bubbles */
+        .bubble-amber {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+
+        .bubble-green {
+            background-color: #DCFCE7;
+            color: #0F6A4A;
+        }
+
+        .bubble-blue {
+            background-color: #DBEAFE;
+            color: #1D4ED8;
+        }
+
+        .bubble-purple {
+            background-color: #EFEAFF;
+            color: #6D28D9;
+        }
+
+        .bubble-teal {
+            background-color: #CCFBF1;
+            color: #0F766E;
+        }
+
+        .teaching-status {
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            color: #555;
+        }
+    </style>
 </head>
 
 <body>
@@ -34,9 +98,9 @@
     <div class="container">
         <h1 style="font-size:32px; font-weight:600; margin-bottom:30px;">Teaching</h1>
 
-        <ul class="teaching-list" id="teaching-container">
-            <li>Loading teaching records...</li>
-        </ul>
+        <div class="teaching-bubbles" id="teaching-container">
+            <span class="teaching-status">Loading teaching records...</span>
+        </div>
     </div>
 </section>
 
@@ -45,39 +109,67 @@
 </footer>
 
 <script>
+    const BUBBLE_THEMES = [
+        'bubble-amber',
+        'bubble-green',
+        'bubble-blue',
+        'bubble-purple',
+        'bubble-teal'
+    ];
+
     async function loadTeaching() {
+        const container = document.getElementById('teaching-container');
+
         try {
             const response = await fetch('./data/teaching.xlsx');
-            if (!response.ok) throw new Error("Teaching Excel file not found");
+            if (!response.ok) throw new Error('Teaching Excel file not found');
 
             const arrayBuffer = await response.arrayBuffer();
             const workbook = XLSX.read(arrayBuffer, { cellDates: true });
             const sheet = workbook.Sheets[workbook.SheetNames[0]];
-            
             const data = XLSX.utils.sheet_to_json(sheet, { raw: false });
-            const container = document.getElementById('teaching-container');
+
             container.innerHTML = '';
 
-            data.forEach(item => {
-                let mainText = `${item.Title || ''}`;
-                if (item.Term) mainText += `, ${item.Term}`;
-                if (item.Venue) mainText += `, ${item.Venue}`;
+            if (!data.length) {
+                container.innerHTML = '<span class="teaching-status">No teaching records found.</span>';
+                return;
+            }
 
-                let linksHtml = '';
-                if (item.Link1_Text || item.Link2_Text) {
-                    linksHtml = '<ul>';
-                    if (item.Link1_Text) linksHtml += `<li><a href="${item.Link1_Url || '#'}" target="_blank" rel="noopener noreferrer">${item.Link1_Text}</a></li>`;
-                    if (item.Link2_Text) linksHtml += `<li><a href="${item.Link2_Url || '#'}" target="_blank" rel="noopener noreferrer">${item.Link2_Text}</a></li>`;
-                    linksHtml += '</ul>';
+            data.forEach((item, index) => {
+                const title = (item.Title || '').trim();
+                if (!title) return;
+
+                const themeClass = BUBBLE_THEMES[index % BUBBLE_THEMES.length];
+
+                // Build hover tooltip with optional Term, Venue, and Link label
+                const metaParts = [];
+                if (item.Term) metaParts.push(item.Term.trim());
+                if (item.Venue) metaParts.push(item.Venue.trim());
+                if (item.Link1_Text) metaParts.push(item.Link1_Text.trim());
+                const tooltip = metaParts.join(' · ');
+
+                const url = (item.Link1_Url || '').trim();
+                const el = document.createElement(url ? 'a' : 'span');
+                el.className = `teaching-bubble ${themeClass}`;
+                el.textContent = title;
+
+                if (tooltip) {
+                    el.title = tooltip;
                 }
 
-                const li = `<li>${mainText}${linksHtml}</li>`;
-                container.innerHTML += li;
+                if (url) {
+                    el.href = url;
+                    el.target = '_blank';
+                    el.rel = 'noopener noreferrer';
+                }
+
+                container.appendChild(el);
             });
 
         } catch (error) {
             console.error(error);
-            document.getElementById('teaching-container').innerHTML = "<li>Error loading teaching data.</li>";
+            container.innerHTML = '<span class="teaching-status">Error loading teaching data.</span>';
         }
     }
 

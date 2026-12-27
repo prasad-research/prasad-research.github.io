@@ -2,11 +2,142 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>News | L.O.V.E. Lab</title>
+    <title>News &amp; Achievements | L.O.V.E. Lab</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="assets/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #111827;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+        }
+
+        .news-page-intro {
+            color: #6b7280;
+            font-size: 15px;
+            margin-top: -12px;
+            margin-bottom: 24px;
+        }
+
+        /* Filter Pills */
+        .news-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .news-filter-btn {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .news-filter-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .news-filter-btn.active {
+            background: #111827;
+            color: #ffffff;
+            border-color: #111827;
+        }
+
+        /* Full News List */
+        .news-list-full {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .news-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-left: 5px solid #2563eb;
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .news-card:hover {
+            transform: translateX(3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        .news-card-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .news-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .news-card-date {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .news-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 17px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .news-card p {
+            margin: 0;
+            font-size: 14.5px;
+            line-height: 1.65;
+            color: #374151;
+        }
+
+        .news-card code {
+            font-size: 12.5px;
+            background: #f3f4f6;
+            padding: 1px 5px;
+            border-radius: 4px;
+            color: #374151;
+        }
+
+        /* Category Color Codes (matches index.html) */
+        .cat-patent { border-left-color: #d97706; }
+        .pill-patent { background: #fef3c7; color: #92400e; }
+
+        .cat-award { border-left-color: #059669; }
+        .pill-award { background: #d1fae5; color: #065f46; }
+
+        .cat-competition { border-left-color: #2563eb; }
+        .pill-competition { background: #dbeafe; color: #1e40af; }
+
+        .cat-paper { border-left-color: #7c3aed; }
+        .pill-paper { background: #ede9fe; color: #5b21b6; }
+
+        .cat-event { border-left-color: #0d9488; }
+        .pill-event { background: #ccfbf1; color: #115e59; }
+    </style>
 </head>
 
 <body>
@@ -34,11 +165,21 @@
 
 <section class="section">
     <div class="container">
-        <h1 style="font-size:32px; font-weight:600; margin-bottom:40px;">News</h1>
+        <h1 style="font-size:32px; font-weight:600; margin-bottom:18px;">News &amp; Achievements</h1>
+        <p class="news-page-intro">
+            Highlights, awards, patents, publications, and events from the L.O.V.E. Lab at IIT Goa.
+        </p>
 
-        <div id="news-page-container">
-            <p>Loading news items...</p>
+        <div class="news-filters" id="newsFilters">
+            <button type="button" class="news-filter-btn active" onclick="filterNews('all', this)">All</button>
+            <button type="button" class="news-filter-btn" onclick="filterNews('patent', this)">Patent</button>
+            <button type="button" class="news-filter-btn" onclick="filterNews('award', this)">Award</button>
+            <button type="button" class="news-filter-btn" onclick="filterNews('competition', this)">Competition</button>
+            <button type="button" class="news-filter-btn" onclick="filterNews('paper', this)">Publication</button>
+            <button type="button" class="news-filter-btn" onclick="filterNews('event', this)">Workshop / Event</button>
         </div>
+
+        <div id="news-page-container" class="news-list-full"></div>
     </div>
 </section>
 
@@ -49,44 +190,180 @@
 </footer>
 
 <script>
-    async function loadFullNews() {
-        try {
-            const response = await fetch('./data/home_data.xlsx');
-            if (!response.ok) throw new Error("Excel file not found");
-            
-            const arrayBuffer = await response.arrayBuffer();
-            const workbook = XLSX.read(arrayBuffer, { cellDates: true });
-            
-            const newsSheet = workbook.Sheets["News"];
-            if (!newsSheet) {
-                document.getElementById('news-page-container').innerHTML = "<p>Error: 'News' sheet not found in home_data.xlsx</p>";
-                return;
-            }
+    const newsItems = [
+        // --- December 2026 ---
+        {
+            category: "patent",
+            label: "Patent Granted",
+            date: "December 2026",
+            title: "🏆 Indian Patent Granted — AI-Based Traffic Management Using UAVs",
+            body: "Granted Indian Patent <strong>No. 612175</strong> by the Government of India Patent Office to IIT Goa for <em>“System and Method of Artificial Intelligence Based Traffic Management Using Unmanned Aerial Vehicles.”</em><br><strong>Inventors:</strong> Shitala Prasad, Sharad Sinha, Clint P. George, Vipin Gautam, Sara Thakare, and Kashyap Gorasiya."
+        },
+        {
+            category: "paper",
+            label: "Conference",
+            date: "December 2026",
+            title: "🎓 5 Papers Accepted at CVIP 2026 (NIT Calicut)",
+            body: "Five papers from L.O.V.E. Lab were accepted (in press) at the International Conference on Computer Vision and Image Processing (CVIP 2026):<br>• <em>Device-Aware Dual-Encoder Feature Fusion for Aedes Mosquito Species Identification</em> — Srijani Mondal, Sautami Basu, Shitala Prasad.<br>• <em>SimTrack: Vision-Based Autonomous Person Tracking for UAVs in Simulation</em> — Harsh S. Kurdekar, Shitala Prasad.<br>• <em>A Study of CNN and Hybrid CNN-QNN Models for Image Classification</em> — Samujjal Dutta, Arindam Konwar, Manosh P. Gogoi, Shitala Prasad, Pankaj P. Singh.<br>• <em>Adaptive Domain Weighting: Balancing Domain and Class Performance Disparities in Multi-Source Underwater Object Detection</em> — Aditya Sharma, Sunaina Bhat, Shitala Prasad.<br>• <em>UAFM: Underwater Adaptive Feature Modulation for Transformer-Based Image Segmentation</em> — Manvi Jain, Shitala Prasad, Anuj Abraham."
+        },
 
-            const data = XLSX.utils.sheet_to_json(newsSheet, { raw: false });
-            const container = document.getElementById('news-page-container');
-            container.innerHTML = '';
+        // --- November 2026 ---
+        {
+            category: "award",
+            label: "Best Paper Award",
+            date: "November 2026",
+            title: "🏆 Best Paper Award at ICTCon 2026 (NFSU Goa)",
+            body: "<em>“LMM-Assisted Multi-Modal Framework for Automated Forensic 3D Reconstruction”</em> won the <strong>Best Paper Award</strong> at the 4th International Intelligent Computing and Technologies Conference (ICTCon 2026), held at NFSU Goa Campus (2–4 Nov 2026).<br><strong>Authors:</strong> Anuj Abraham, Saloni R. Raut, Shitala Prasad, and Mohan K. Pargi."
+        },
+        {
+            category: "paper",
+            label: "Conference",
+            date: "November 2026",
+            title: "🎓 3 Additional Papers Accepted at ICTCon 2026",
+            body: "Accepted (in press) at ICTCon 2026:<br>• <em>Detecting Content-Aware Seam Carving in Forensic Fingerprint Images</em> — Sayantan Chakraborty, Shitala Prasad.<br>• <em>Real-Time Road Anomaly Detection on UAV-Borne Embedded Hardware</em> — Praveen Saxena, Shitala Prasad.<br>• <em>Synthetic Augmentation for Financial Fraud Detection: A Controlled Evaluation of DeepGen Under Temporal and Class-Imbalance Constraints</em> — Ashutosh Kumar, Anuj Abraham, Shitala Prasad."
+        },
+        {
+            category: "event",
+            label: "Conference",
+            date: "2–4 November 2026",
+            title: "📅 Successful Conclusion of ICTCon 2026",
+            body: "Jointly organized by <strong>IIT Goa</strong>, <strong>NFSU Goa</strong>, and <strong>CIT Kokrajhar</strong> at the NFSU Goa Campus, Curti, Ponda. The conference brought together academicians, researchers, industry experts, and students across AI, Intelligent Computing, and Forensic Technologies."
+        },
+        {
+            category: "event",
+            label: "IBF Workshop",
+            date: "2–4 November 2026",
+            title: "🇮🇳🤝🇧🇹 Indo–Bhutan Workshop on AI, IoT &amp; Drone Technologies",
+            body: "The L.O.V.E. Lab at IIT Goa hosted a 3-day capacity-building workshop with a delegation from the College of Science and Technology (CST), Royal University of Bhutan, funded by the <strong>India–Bhutan Foundation (IBF)</strong>.<br><strong>PI:</strong> Dr. Shitala Prasad (IIT Goa) &nbsp;|&nbsp; <strong>Co-PI:</strong> Mr. Parshu Ram Dhungyel (CST, RUB).<br><strong>Highlights:</strong> IoT &amp; Sensor Foundations, Drone Systems &amp; Field Flights, and AI/ML Analytics."
+        },
 
-            data.forEach(item => {
-                const newsHtml = `
-                    <div class="news-item">
-                        <span class="news-date">${item.Date || ''}</span>
-                        <p>
-                            ${item.Content || ''}
-                            ${item.Link && item.Link !== '#' ? `<a href="${item.Link}" target="_blank" rel="noopener noreferrer">Click Here</a>` : ''}
-                        </p>
-                    </div>`;
-                container.innerHTML += newsHtml;
-            });
+        // --- October 2026 ---
+        {
+            category: "paper",
+            label: "Journal",
+            date: "October 2026",
+            title: "🎓 MHAT-YOLO Published in Applied Soft Computing (IF 7.8)",
+            body: "<em>“MHAT-YOLO: Multi-Head Attention Deep Learning Framework for Enhanced Threat Detection in X-ray Baggage Screening”</em> accepted in <strong>Elsevier, Applied Soft Computing</strong> (Impact Factor: 7.8).<br><strong>Authors:</strong> Pavinder Yadav, Vipin Gautam, Nidhi Gupta, Pawan Kumar Sharma, and Shitala Prasad."
+        },
 
-        } catch (error) {
-            console.error("Error loading news:", error);
-            document.getElementById('news-page-container').innerHTML = 
-                `<p style="color:red;">Error loading news data. Please ensure home_data.xlsx is in the data folder.</p>`;
+        // --- 2026 Journals (Accepted / Published) ---
+        {
+            category: "paper",
+            label: "Journal",
+            date: "2026",
+            title: "🎓 Accepted in IEEE Transactions on Artificial Intelligence",
+            body: "<em>“Towards Attention-Aware Person Re-Identification”</em> accepted for publication in <strong>IEEE Transactions on Artificial Intelligence</strong>.<br><strong>Authors:</strong> Vipin Gautam, Shitala Prasad, and Sharad Sinha."
+        },
+        {
+            category: "paper",
+            label: "Journal",
+            date: "2026",
+            title: "🎓 Two Papers Accepted in Nature Scientific Reports",
+            body: "Two papers accepted (in publication) in <strong>Scientific Reports</strong> by V. S. Samy, Anuj Abraham, and Shitala Prasad:<br>• <em>Fog Climatology and Dew point Depression Constrained Neural Network over the Indo-Gangetic Plain: A Wavelet-Based Multi-Station Analysis.</em><br>• <em>PromptPlankton-SAM: Towards Automated Plankton Monitoring Using Prompt-Driven SAM for Detection, Segmentation and Morphological Clustering.</em>"
+        },
+        {
+            category: "paper",
+            label: "Journal",
+            date: "2026",
+            title: "🎓 Published in Climate Dynamics (Springer)",
+            body: "<em>“Physics-guided models for precipitation forecasting in the Sutri Dhaka Glacier Basin: a comparative deep learning study”</em> in <strong>Climate Dynamics</strong>, 65, 24 (DOI: <code>10.1007/s00382-026-08484-7</code>).<br><strong>Authors:</strong> V. S. Samy, Anuj Abraham, and Shitala Prasad."
+        },
+        {
+            category: "paper",
+            label: "Journal",
+            date: "2026",
+            title: "🎓 Accepted in IET Biometrics",
+            body: "<em>“Deep Learning-Based Small Sample Body Vein Recognition and Its Implementation”</em> accepted in <strong>IET Biometrics</strong>.<br><strong>Authors:</strong> Chaoying Tang, Zhulei Xu, Shitala Prasad, and Yufeng Zhang."
+        },
+        {
+            category: "paper",
+            label: "Journal",
+            date: "2026",
+            title: "🎓 Published in International Journal of Approximate Reasoning",
+            body: "<em>“Assessing Occlusion Robustness in Binarized Neural Networks”</em> in <strong>International Journal of Approximate Reasoning</strong>, 109786.<br><strong>Authors:</strong> Andleeb Zuhra, Sudakshina Dutta, and Shitala Prasad."
+        },
+        {
+            category: "paper",
+            label: "Journal",
+            date: "2026",
+            title: "🎓 Published in Optics &amp; Laser Technology",
+            body: "<em>“High-low-frequency feature-guided diffusion model for hyperspectral anomaly detection”</em> in <strong>Optics &amp; Laser Technology</strong>, 203, p.115561 (DOI: <code>10.1016/j.optlastec.2026.115561</code>).<br><strong>Authors:</strong> P. Xiang, S. Qi, S. K. Jung, K. Qian, K. Cheng, S. Prasad, H. Zhou, and D. Zhao."
+        },
+        {
+            category: "paper",
+            label: "Journal",
+            date: "2026",
+            title: "🎓 Published in IEEE Signal Processing Letters",
+            body: "<em>“Hyperspectral Anomaly Detection Based on Adaptive Taylor Decomposition and Polynomial Kernel Differential Fusion Network”</em> in <strong>IEEE Signal Processing Letters</strong>, Vol. 33, pp. 1451–1455.<br><strong>Authors:</strong> Q. Wang, Y. Wang, P. Xiang, S. Prasad, and D. Zhao."
+        },
+
+        // --- Other 2026 Awards & Competitions ---
+        {
+            category: "award",
+            label: "Best Poster Award",
+            date: "2026",
+            title: "🏅 Best Poster Award at CARE 2026 (IIT Roorkee)",
+            body: "<em>“Beyond RGB: Multispectral YOLO11s for Small Water-Body Detection from UAV Imagery”</em> won the <strong>Best Poster Award</strong> at CARE 2026, hosted by MFSDSAI, IIT Roorkee &amp; Mehta Family Foundation.<br><strong>Authors:</strong> Netali Singh, Srijani Mondal (M.Tech CSE), Dr. Shitala Prasad, Dr. Sharad Sinha, Dr. Sautami Basu (IIT Goa), and Dr. Himmat Singh (NIMR-ICMR, Delhi)."
+        },
+        {
+            category: "competition",
+            label: "Competition",
+            date: "CVPR 2026",
+            title: "🥉 3rd Place — LPCVC @ CVPR 2026 (Qualcomm Track-2)",
+            body: "<strong>Team CDA-IITGoa</strong> secured <strong>3rd Place</strong> in Track-2: Action Recognition in Video at the Low Power Computer Vision Challenge (LPCVC) 2026, sponsored by Qualcomm.<br><strong>Solution:</strong> <em>TriMix: A Multi-Augmentation Training Strategy for Efficient Video Action Recognition</em>. Guided by Prof. Sharad Sinha and Prof. Shitala Prasad."
+        },
+        {
+            category: "competition",
+            label: "Competition",
+            date: "IISc Bangalore",
+            title: "🥇 1st Place — Kaggle EO-IR Object Detection Challenge",
+            body: "<strong>Team CDA (Center for Drone Applications, IIT Goa)</strong> secured <strong>First Place</strong> in the Kaggle EO-IR Object Detection Challenge at IISc Bangalore, under the guidance of Prof. Shitala Prasad and Prof. Sharad Sinha."
+        },
+
+        // --- 2025 ---
+        {
+            category: "event",
+            label: "Showcase",
+            date: "2025",
+            title: "🚁 Represented IIT Goa at IInvenTiv 2025 (IIT Madras)",
+            body: "Showcased IIT Goa’s cutting-edge aerial vision and drone research from the Drone Center at <strong>IInvenTiv 2025</strong>, held at IIT Madras."
         }
+    ];
+
+    function renderNewsList(category = "all") {
+        const container = document.getElementById("news-page-container");
+        if (!container) return;
+
+        const filtered = category === "all"
+            ? newsItems
+            : newsItems.filter(item => item.category === category);
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<p style="color:#6b7280;">No updates in this category yet.</p>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map(item => `
+            <div class="news-card cat-${item.category}">
+                <div class="news-card-meta">
+                    <span class="news-pill pill-${item.category}">${item.label}</span>
+                    <span class="news-card-date">${item.date}</span>
+                </div>
+                <h3>${item.title}</h3>
+                <p>${item.body}</p>
+            </div>
+        `).join("");
     }
 
-    window.addEventListener('DOMContentLoaded', loadFullNews);
+    function filterNews(category, btnEl) {
+        document.querySelectorAll(".news-filter-btn").forEach(btn => btn.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+        renderNewsList(category);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        renderNewsList("all");
+    });
 </script>
 
 </body>
