@@ -2,11 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>AI/ML Research Group</title>
+    <title>L.O.V.E. Lab | IIT Goa</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="assets/css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 </head>
 
@@ -15,7 +14,7 @@
 <header class="navbar">
     <div class="container nav-container">
         <div class="logo">
-            <a href="index.html"><img src="images/logo.png" alt="Precog" class="nav-logo"></a>
+            <a href="index.html"><img src="images/logo.png" alt="L.O.V.E. Lab" class="nav-logo"></a>
         </div>
         <nav>
             <ul class="nav-links">
@@ -34,32 +33,31 @@
 <section class="hero">
     <div class="container hero-container">
         <div class="hero-logo">
-            <img src="images/logo.png" alt="Prasad Lab Logo">
+            <img src="images/logo.png" alt="L.O.V.E. Lab Logo">
         </div>
         <div class="hero-text">
             <p>
-                <a href="https://sites.google.com/site/shitalap1/" target="_blank" rel="noopener noreferrer">Prof. Shitala Prasad</a>, is an Assistant Professor in the School of Mathematics and 
-                Computer Science at <a href="https://iitgoa.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Goa</a>, where he leads the AI/ML research efforts 
+                <a href="https://sites.google.com/site/shitalap1/" target="_blank" rel="noopener noreferrer">Prof. Shitala Prasad</a> is an Assistant Professor in the School of Mathematics and 
+                Computer Science at the <a href="https://iitgoa.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Goa</a>, where he leads the 
+                <strong>L.O.V.E. (Learning, Optimization, Vision and Exploratory) Lab</strong>, 
                 focused on advancing deep learning, computer vision, and intelligent perception systems. 
-            His research spans deep learning for real-world visual understanding, pattern recognition, biometrics, biomedical imaging, 
-            aerial and underwater vision, and AI-driven industrial applications. 
-            Before joining IIT Goa, Dr. Prasad served as Scientist II at the Visual Intelligence Department of the 
-            Institute for Infocomm Research (I2R), A*STAR, Singapore, and has held research and postdoctoral positions at 
-            leading institutions, including NTU Singapore and CNRS, France. With a Ph.D.
-             from the Indian Institute of Technology Roorkee, Dr. Prasad has made significant contributions to the 
-             fields of machine learning and vision through high-impact publications, 
-             interdisciplinary collaborations, and mentorship of students and researchers.
+                His research spans deep learning for real-world visual understanding, pattern recognition, biometrics, biomedical imaging, 
+                aerial and underwater vision, and AI-driven industrial applications. 
+                Before joining IIT Goa, Dr. Prasad served as Scientist II at the Visual Intelligence Department of the 
+                Institute for Infocomm Research (I2R), A*STAR, Singapore, and has held research and postdoctoral positions at 
+                leading institutions, including NTU Singapore and CNRS, France. With a Ph.D.
+                from the Indian Institute of Technology Roorkee, Dr. Prasad has made significant contributions to the 
+                fields of machine learning and vision through high-impact publications, 
+                interdisciplinary collaborations, and mentorship of students and researchers.
             </p>
         </div>
     </div>  
 </section>
 
-
 <section class="section">
     <div class="container">
         <h2>Latest News</h2>
-        <ul class="news-list" id="news-container">
-            </ul>
+        <ul class="news-list" id="news-container"></ul>
         <a class="see-more" href="news.html">See more</a>
     </div>
 </section>
@@ -67,55 +65,49 @@
 <section class="section section-light">
     <div class="container">
         <h2>Selected Publications</h2>
-        <div id="featured-pubs-container">
-            </div>
+        <div id="featured-pubs-container"></div>
         <a class="see-more" href="publications.html">View all publications</a>
     </div>
 </section>
 
 <footer class="footer">
-    <div class="container"><p>© 2025 AI/ML Research Group, IIT Goa</p></div>
+    <div class="container"><p>© 2026 L.O.V.E. Lab, IIT Goa</p></div>
 </footer>
 
 <script>
     async function loadHomeData() {
-    try {
-        const response = await fetch('./data/home_data.xlsx');
-        const arrayBuffer = await response.arrayBuffer();
-        
-        // 1. Update the read call to handle dates correctly
-        const workbook = XLSX.read(arrayBuffer, { cellDates: true });
+        try {
+            const response = await fetch('./data/home_data.xlsx');
+            const arrayBuffer = await response.arrayBuffer();
+            const workbook = XLSX.read(arrayBuffer, { cellDates: true });
 
-        // 2. Add { raw: false } to the news sheet conversion
-        const newsData = XLSX.utils.sheet_to_json(workbook.Sheets["News"], { raw: false });
-        const newsContainer = document.getElementById('news-container');
-        
-        // Show only the latest 3 items for the home page
-        newsContainer.innerHTML = newsData.slice(0, 3).map(item => `
-            <li>
-                <span class="date">${item.Date || ''}</span>
-                ${item.Content || ''}
-                ${item.Link && item.Link !== '#' ? `<a href="${item.Link}" target="_blank">Click here</a>` : ''}
-            </li>
-        `).join('');
+            const newsData = XLSX.utils.sheet_to_json(workbook.Sheets["News"], { raw: false });
+            const newsContainer = document.getElementById('news-container');
+            
+            newsContainer.innerHTML = newsData.slice(0, 3).map(item => `
+                <li>
+                    <span class="date">${item.Date || ''}</span>
+                    ${item.Content || ''}
+                    ${item.Link && item.Link !== '#' ? `<a href="${item.Link}" target="_blank" rel="noopener noreferrer">Click here</a>` : ''}
+                </li>
+            `).join('');
 
-        // 3. Featured Publications usually don't have date issues, but it's safe to use raw: false here too
-        const pubData = XLSX.utils.sheet_to_json(workbook.Sheets["FeaturedPubs"], { raw: false });
-        const pubContainer = document.getElementById('featured-pubs-container');
-        pubContainer.innerHTML = pubData.map(pub => `
-            <div class="publication">
-                <span class="badge">${pub.Badge || ''}</span>
-                <p>
-                    <strong>${pub.Title || ''}</strong><br>
-                    ${pub.Authors || ''}
-                </p>
-            </div>
-        `).join('');
+            const pubData = XLSX.utils.sheet_to_json(workbook.Sheets["FeaturedPubs"], { raw: false });
+            const pubContainer = document.getElementById('featured-pubs-container');
+            pubContainer.innerHTML = pubData.map(pub => `
+                <div class="publication">
+                    <span class="badge">${pub.Badge || ''}</span>
+                    <p>
+                        <strong>${pub.Title || ''}</strong><br>
+                        ${pub.Authors || ''}
+                    </p>
+                </div>
+            `).join('');
 
-    } catch (err) {
-        console.error("Error loading home page data:", err);
+        } catch (err) {
+            console.error("Error loading home page data:", err);
+        }
     }
-}
 
     window.addEventListener('DOMContentLoaded', loadHomeData);
 </script>

@@ -2,11 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Projects | AI/ML Research Group</title>
+    <title>Projects | L.O.V.E. Lab</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="assets/css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 </head>
 
@@ -15,7 +14,7 @@
 <header class="navbar">
     <div class="container nav-container">
         <div class="logo">
-            <a href="index.html"><img src="images/logo.png" alt="Precog" class="nav-logo"></a>
+            <a href="index.html"><img src="images/logo.png" alt="L.O.V.E. Lab" class="nav-logo"></a>
         </div>
         <nav>
             <ul class="nav-links">
@@ -53,7 +52,7 @@
 </section>
 
 <footer class="footer">
-    <div class="container"><p>© 2025 AI/ML Research Group, IIT Goa</p></div>
+    <div class="container"><p>© 2026 L.O.V.E. Lab, IIT Goa</p></div>
 </footer>
 
 <script>
@@ -67,7 +66,6 @@
             const contentDiv = document.getElementById('projects-content');
             contentDiv.innerHTML = '';
 
-            // Group by Category
             const grouped = data.reduce((acc, proj) => {
                 acc[proj.Category] = acc[proj.Category] || [];
                 acc[proj.Category].push(proj);
@@ -79,16 +77,14 @@
                 sectionHtml += `<div class="project-grid">`;
 
                 grouped[category].forEach(proj => {
-                    // Split badges and tags
                     const badges = proj.Badges ? proj.Badges.split(',').map(b => b.trim()) : [];
                     const tags = proj.Tags ? proj.Tags.split(',').map(t => t.trim().toUpperCase()) : [];
-                    
                     const badgeHtml = badges.map(b => `<span class="badge">${b}</span>`).join('');
 
                     sectionHtml += `
                         <div class="project-card" data-tags="${tags.join(' ')}">
-                            <h3>${proj.Title}</h3>
-                            <p>${proj.Description}</p>
+                            <h3>${proj.Title || ''}</h3>
+                            <p>${proj.Description || ''}</p>
                             ${badgeHtml}
                         </div>`;
                 });
@@ -102,11 +98,10 @@
     }
 
     function filterProjects(tag) {
-        // Update active button UI
         const buttons = document.querySelectorAll('.filter-btn');
         buttons.forEach(btn => {
             btn.classList.remove('active');
-            if(btn.innerText === tag) btn.classList.add('active');
+            if (btn.innerText === tag) btn.classList.add('active');
         });
 
         const cards = document.querySelectorAll('.project-card');
@@ -121,7 +116,6 @@
             }
         });
 
-        // Hide section headers if all cards in that section are hidden
         sections.forEach(section => {
             const nextGrid = section.nextElementSibling;
             const visibleCards = nextGrid.querySelectorAll('.project-card[style="display: block;"], .project-card:not([style*="display: none"])');

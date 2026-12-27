@@ -2,13 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Datasets | AI/ML Research Group | IIT Goa</title>
+    <title>Datasets | L.O.V.E. Lab | IIT Goa</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <link rel="stylesheet" href="assets/css/style.css">
-
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 </head>
 
@@ -18,7 +15,7 @@
     <div class="container nav-container">
         <div class="logo">
             <a href="index.html">
-                <img src="images/logo.png" alt="Precog Research Group" class="nav-logo">
+                <img src="images/logo.png" alt="L.O.V.E. Lab" class="nav-logo">
             </a>
         </div>
         <nav>
@@ -53,14 +50,13 @@
 
 <footer class="footer">
     <div class="container">
-        <p>© 2025 AI/ML Research Group, IIT Goa</p>
+        <p>© 2026 L.O.V.E. Lab, IIT Goa</p>
     </div>
 </footer>
 
 <script>
     async function loadDatasets() {
         try {
-            // Path to your excel file in the root directory
             const response = await fetch('./data/datasets.xlsx');
             if (!response.ok) throw new Error("Datasets Excel file not found");
 
@@ -69,7 +65,6 @@
             const sheetName = workbook.SheetNames[0];
             const worksheet = workbook.Sheets[sheetName];
             
-            // Convert to JSON (raw: false ensures text formatting is preserved)
             const data = XLSX.utils.sheet_to_json(worksheet, { raw: false });
             const container = document.getElementById('datasets-container');
             
@@ -81,7 +76,7 @@
                         <h3>${dataset.Title || ''}</h3>
                         <p class="dataset-desc">${dataset.Description || ''}</p>
 
-                        <a href="${dataset.Download_URL || '#'}" class="dataset-btn" target="_blank">DOWNLOAD DATASET</a>
+                        <a href="${dataset.Download_URL || '#'}" class="dataset-btn" target="_blank" rel="noopener noreferrer">DOWNLOAD DATASET</a>
 
                         <p class="hash">
                             ${dataset.MD5 ? `MD5: ${dataset.MD5}<br>` : ''}
@@ -94,11 +89,10 @@
         } catch (error) {
             console.error("Error loading datasets:", error);
             document.getElementById('datasets-container').innerHTML = 
-                `<p style="color:red;">Error loading datasets data. Please ensure datasets.xlsx is in the root folder.</p>`;
+                `<p style="color:red;">Error loading datasets data. Please ensure datasets.xlsx is in the data folder.</p>`;
         }
     }
 
-    // Run when the page loads
     window.addEventListener('DOMContentLoaded', loadDatasets);
 </script>
 
