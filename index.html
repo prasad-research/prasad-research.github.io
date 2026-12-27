@@ -6,10 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="assets/css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" defer></script>
 
     <style>
-        /* Scrolling News Updates Box */
+        /* Safe base fallback in case style.css is delayed */
+        body {
+            background-color: #ffffff;
+            color: #111827;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+        }
+
+        /* Scrolling News & Achievements Section */
         .news-ticker-header {
             display: flex;
             justify-content: space-between;
@@ -22,7 +30,7 @@
         .news-ticker-controls {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
         }
 
         .news-toggle-btn {
@@ -31,10 +39,10 @@
             color: #374151;
             font-size: 12px;
             font-weight: 600;
-            padding: 5px 12px;
+            padding: 6px 14px;
             border-radius: 999px;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s ease;
         }
 
         .news-toggle-btn:hover {
@@ -58,7 +66,6 @@
             padding: 12px 16px;
         }
 
-        /* Subtle fade at top & bottom */
         .news-scroll-wrapper::before,
         .news-scroll-wrapper::after {
             content: "";
@@ -84,7 +91,8 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
-            animation: scrollNewsUp 48s linear infinite;
+            animation: scrollNewsUp 50s linear infinite;
+            will-change: transform;
         }
 
         .news-scroll-wrapper:hover .news-scroll-track,
@@ -93,11 +101,15 @@
         }
 
         @keyframes scrollNewsUp {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(-50%); }
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-50%);
+            }
         }
 
-        /* Individual Achievement Card */
+        /* Individual Achievement Cards */
         .news-card {
             background: #ffffff;
             border: 1px solid #e5e7eb;
@@ -131,4 +143,270 @@
             border-radius: 999px;
         }
 
-        .news-card
+        .news-card-date {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .news-card h3 {
+            margin: 0 0 6px 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .news-card p {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #374151;
+        }
+
+        /* Category Color Codes */
+        .cat-patent { border-left-color: #d97706; }
+        .pill-patent { background: #fef3c7; color: #92400e; }
+
+        .cat-award { border-left-color: #059669; }
+        .pill-award { background: #d1fae5; color: #065f46; }
+
+        .cat-competition { border-left-color: #2563eb; }
+        .pill-competition { background: #dbeafe; color: #1e40af; }
+
+        .cat-paper { border-left-color: #7c3aed; }
+        .pill-paper { background: #ede9fe; color: #5b21b6; }
+
+        .cat-event { border-left-color: #0d9488; }
+        .pill-event { background: #ccfbf1; color: #115e59; }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="container nav-container">
+        <div class="logo">
+            <a href="index.html">
+                <img src="images/logo.png" alt="L.O.V.E. Lab" class="nav-logo">
+            </a>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="publications.html">Publications</a></li>
+                <li><a href="projects.html">Projects</a></li>
+                <li><a href="news.html">News</a></li>
+                <li><a href="teaching.html">Teaching</a></li>
+                <li><a href="people.html">People</a></li>
+                <li><a href="datasets.html">Datasets</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="container hero-container">
+        <div class="hero-logo">
+            <img src="images/logo.png" alt="L.O.V.E. Lab Logo">
+        </div>
+        <div class="hero-text">
+            <p>
+                <a href="https://sites.google.com/site/shitalap1/" target="_blank" rel="noopener noreferrer">Prof. Shitala Prasad</a> is an Assistant Professor in the School of Mathematics and 
+                Computer Science at the <a href="https://iitgoa.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Goa</a>, where he leads the 
+                <strong>L.O.V.E. (Learning, Optimization, Vision and Exploratory) Lab</strong>, 
+                focused on advancing deep learning, computer vision, and intelligent perception systems. 
+                His research spans deep learning for real-world visual understanding, pattern recognition, biometrics, biomedical imaging, 
+                aerial and underwater vision, and AI-driven industrial applications. 
+                Before joining IIT Goa, Dr. Prasad served as Scientist II at the Visual Intelligence Department of the 
+                Institute for Infocomm Research (I2R), A*STAR, Singapore, and has held research and postdoctoral positions at 
+                leading institutions, including NTU Singapore and CNRS, France. With a Ph.D.
+                from the Indian Institute of Technology Roorkee, Dr. Prasad has made significant contributions to the 
+                fields of machine learning and vision through high-impact publications, 
+                interdisciplinary collaborations, and mentorship of students and researchers.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="news-ticker-header">
+            <h2 style="margin: 0;">News &amp; Achievements</h2>
+            <div class="news-ticker-controls">
+                <button type="button" class="news-toggle-btn" id="toggleScrollBtn" onclick="toggleNewsScroll()">⏸ Pause</button>
+                <a class="see-more" href="news.html" style="margin: 0;">See all news</a>
+            </div>
+        </div>
+
+        <div class="news-legend">
+            <span class="news-pill pill-patent">Patent</span>
+            <span class="news-pill pill-award">Award</span>
+            <span class="news-pill pill-competition">Competition</span>
+            <span class="news-pill pill-paper">Publication</span>
+            <span class="news-pill pill-event">Workshop / Event</span>
+        </div>
+
+        <div class="news-scroll-wrapper" id="newsScrollBox" title="Hover to pause scrolling">
+            <div class="news-scroll-track" id="newsTrack"></div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-light">
+    <div class="container">
+        <h2>Selected Publications</h2>
+        <div id="featured-pubs-container">
+            <p style="color: #6b7280; font-size: 14px;">Loading selected publications...</p>
+        </div>
+        <a class="see-more" href="publications.html">View all publications</a>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <p>© 2026 L.O.V.E. Lab, IIT Goa</p>
+    </div>
+</footer>
+
+<script>
+    const newsItems = [
+        {
+            category: "patent",
+            label: "Patent Granted",
+            date: "December 2026",
+            title: "🏆 Indian Patent Granted — AI-Based Traffic Management Using UAVs",
+            body: "Granted Indian Patent <strong>No. 612175</strong> by the Government of India Patent Office to IIT Goa for <em>“System and Method of Artificial Intelligence Based Traffic Management Using Unmanned Aerial Vehicles.”</em><br><strong>Inventors:</strong> Shitala Prasad, Sharad Sinha, Clint P. George, Vipin Gautam, Sara Thakare, and Kashyap Gorasiya."
+        },
+        {
+            category: "award",
+            label: "Best Paper Award",
+            date: "November 2026",
+            title: "🏆 Best Paper Award at ICTCon 2026 (NFSU Goa)",
+            body: "Our paper <em>“LMM-Assisted Multi-Modal Framework for Automated Forensic 3D Reconstruction”</em> won the <strong>Best Paper Award</strong> at the 4th International Intelligent Computing and Technologies Conference (ICTCon 2026), held at NFSU Goa Campus (2–4 Nov 2026), under the mentorship of Dr. Anuj Abraham and Dr. Shitala Prasad."
+        },
+        {
+            category: "event",
+            label: "Conference",
+            date: "2–4 November 2026",
+            title: "📅 Successful Conclusion of ICTCon 2026",
+            body: "Jointly organized by <strong>IIT Goa</strong>, <strong>NFSU Goa</strong>, and <strong>CIT Kokrajhar</strong> at the NFSU Goa Campus, Curti, Ponda. The conference brought together academicians, researchers, industry experts, and students across AI, Intelligent Computing, and Forensic Technologies."
+        },
+        {
+            category: "event",
+            label: "IBF Workshop",
+            date: "2–4 November 2026",
+            title: "🇮🇳🤝🇧🇹 Indo–Bhutan Workshop on AI, IoT &amp; Drone Technologies",
+            body: "The L.O.V.E. Lab at IIT Goa hosted a 3-day capacity-building workshop with a delegation from the College of Science and Technology (CST), Royal University of Bhutan, funded by the <strong>India–Bhutan Foundation (IBF)</strong>.<br><strong>PI:</strong> Dr. Shitala Prasad (IIT Goa) &nbsp;|&nbsp; <strong>Co-PI:</strong> Mr. Parshu Ram Dhungyel (CST, RUB).<br><strong>Highlights:</strong> IoT &amp; Sensor Foundations, Drone Systems &amp; Field Flights, and AI/ML Analytics."
+        },
+        {
+            category: "paper",
+            label: "Publication",
+            date: "October 2026",
+            title: "🎓 MHAT-YOLO Published in Applied Soft Computing (IF 7.8)",
+            body: "<em>“MHAT-YOLO: Multi-head attention deep learning framework for enhanced threat detection in x-ray baggage screening”</em> accepted in <strong>Elsevier, Applied Soft Computing</strong> (Impact Factor: 7.8)."
+        },
+        {
+            category: "award",
+            label: "Best Poster Award",
+            date: "2026",
+            title: "🏅 Best Poster Award at CARE 2026 (IIT Roorkee)",
+            body: "<em>“Beyond RGB: Multispectral YOLO11s for Small Water-Body Detection from UAV Imagery”</em> won the <strong>Best Poster Award</strong> at CARE 2026, hosted by MFSDSAI, IIT Roorkee &amp; Mehta Family Foundation.<br><strong>Authors:</strong> Netali Singh, Srijani Mondal (M.Tech CSE), Dr. Shitala Prasad, Dr. Sharad Sinha, Dr. Sautami Basu (IIT Goa), and Dr. Himmat Singh (NIMR-ICMR, Delhi)."
+        },
+        {
+            category: "competition",
+            label: "Competition",
+            date: "CVPR 2026",
+            title: "🥉 3rd Place — LPCVC @ CVPR 2026 (Qualcomm Track-2)",
+            body: "<strong>Team CDA-IITGoa</strong> secured <strong>3rd Place</strong> in Track-2: Action Recognition in Video at the Low Power Computer Vision Challenge (LPCVC) 2026, sponsored by Qualcomm.<br><strong>Solution:</strong> <em>TriMix: A Multi-Augmentation Training Strategy for Efficient Video Action Recognition</em>. Guided by Prof. Sharad Sinha and Prof. Shitala Prasad."
+        },
+        {
+            category: "competition",
+            label: "Competition",
+            date: "IISc Bangalore",
+            title: "🥇 1st Place — Kaggle EO-IR Object Detection Challenge",
+            body: "<strong>Team CDA (Center for Drone Applications, IIT Goa)</strong> secured <strong>First Place</strong> in the Kaggle EO-IR Object Detection Challenge at IISc Bangalore, under the guidance of Prof. Shitala Prasad and Prof. Sharad Sinha."
+        },
+        {
+            category: "event",
+            label: "Showcase",
+            date: "2025",
+            title: "🚁 Represented IIT Goa at IInvenTiv 2025 (IIT Madras)",
+            body: "Showcased IIT Goa’s cutting-edge aerial vision and drone research from the Drone Center at <strong>IInvenTiv 2025</strong>, held at IIT Madras."
+        }
+    ];
+
+    function renderNewsTicker() {
+        const track = document.getElementById("newsTrack");
+        if (!track) return;
+
+        const cardsHtml = newsItems.map(item => `
+            <div class="news-card cat-${item.category}">
+                <div class="news-card-meta">
+                    <span class="news-pill pill-${item.category}">${item.label}</span>
+                    <span class="news-card-date">${item.date}</span>
+                </div>
+                <h3>${item.title}</h3>
+                <p>${item.body}</p>
+            </div>
+        `).join("");
+
+        // Duplicate once for a seamless infinite vertical loop
+        track.innerHTML = cardsHtml + cardsHtml;
+    }
+
+    function toggleNewsScroll() {
+        const box = document.getElementById("newsScrollBox");
+        const btn = document.getElementById("toggleScrollBtn");
+        if (!box || !btn) return;
+
+        box.classList.toggle("paused");
+        btn.textContent = box.classList.contains("paused") ? "▶ Resume" : "⏸ Pause";
+    }
+
+    async function loadFeaturedPubs() {
+        const pubContainer = document.getElementById("featured-pubs-container");
+        if (!pubContainer) return;
+
+        if (typeof XLSX === "undefined") {
+            pubContainer.innerHTML = `<p style="color: #6b7280; font-size: 14px;">Unable to load publications library right now. Visit the <a href="publications.html">Publications</a> page.</p>`;
+            return;
+        }
+
+        try {
+            const response = await fetch("./data/home_data.xlsx");
+            if (!response.ok) throw new Error("home_data.xlsx not found");
+
+            const arrayBuffer = await response.arrayBuffer();
+            const workbook = XLSX.read(arrayBuffer, { cellDates: true });
+            const sheet = workbook.Sheets["FeaturedPubs"];
+            if (!sheet) throw new Error("FeaturedPubs sheet missing");
+
+            const pubData = XLSX.utils.sheet_to_json(sheet, { raw: false });
+            if (pubData.length === 0) {
+                pubContainer.innerHTML = `<p style="color: #6b7280; font-size: 14px;">No featured publications listed yet.</p>`;
+                return;
+            }
+
+            pubContainer.innerHTML = pubData.map(pub => `
+                <div class="publication">
+                    ${pub.Badge ? `<span class="badge">${pub.Badge}</span>` : ""}
+                    <p>
+                        <strong>${pub.Title || ""}</strong><br>
+                        ${pub.Authors || ""}
+                    </p>
+                </div>
+            `).join("");
+        } catch (err) {
+            console.warn("Could not load featured publications:", err);
+            pubContainer.innerHTML = `<p style="color: #6b7280; font-size: 14px;">Publications list unavailable in offline preview. <a href="publications.html">View all publications</a>.</p>`;
+        }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        renderNewsTicker();
+        loadFeaturedPubs();
+    });
+</script>
+
+</body>
+</html>
