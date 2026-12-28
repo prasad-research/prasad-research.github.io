@@ -20,7 +20,7 @@
             color: #6b7280;
             font-size: 15px;
             margin-top: -12px;
-            margin-bottom: 24px;
+            margin-bottom: 18px;
         }
 
         .pub-page-intro a {
@@ -33,6 +33,38 @@
             text-decoration: underline;
         }
 
+        /* Summary Strip */
+        .pub-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .pub-stat-chip {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 13px;
+            color: #4b5563;
+        }
+
+        .pub-stat-chip strong {
+            color: #111827;
+            font-size: 15px;
+            margin-right: 4px;
+        }
+
+        .cite-sync-status {
+            font-size: 12.5px;
+            color: #6b7280;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+        }
+
         /* Search & Filter Controls */
         .pub-controls {
             display: flex;
@@ -40,7 +72,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 14px;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
         }
 
         #pubFilter {
@@ -135,7 +167,8 @@
 
         .pub-item.type-journal { border-left-color: #7c3aed; }
         .pub-item.type-conference { border-left-color: #2563eb; }
-        .pub-item.type-other { border-left-color: #6b7280; }
+        .pub-item.type-book { border-left-color: #d97706; }
+        .pub-item.type-preprint { border-left-color: #64748b; }
 
         .pub-meta {
             display: flex;
@@ -157,9 +190,23 @@
 
         .pill-journal { background: #ede9fe; color: #5b21b6; }
         .pill-conference { background: #dbeafe; color: #1e40af; }
-        .pill-other { background: #f3f4f6; color: #374151; }
+        .pill-book { background: #fef3c7; color: #92400e; }
+        .pill-preprint { background: #f1f5f9; color: #475569; }
         .pill-award { background: #d1fae5; color: #065f46; }
         .pill-status { background: #fef3c7; color: #92400e; }
+
+        .pill-cite {
+            background: #f3f4f6;
+            color: #1f2937;
+            border: 1px solid #e5e7eb;
+            margin-left: auto;
+        }
+
+        .pill-cite.live {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
 
         .pub-title {
             margin: 0 0 6px 0;
@@ -206,6 +253,16 @@
         .pub-btn:hover {
             background: #e5e7eb;
         }
+
+        .pub-btn-scholar {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .pub-btn-scholar:hover {
+            background: #dbeafe;
+        }
     </style>
 </head>
 
@@ -234,12 +291,18 @@
     <div class="container">
         <h1 style="font-size:32px; font-weight:600; margin-bottom:18px;">Publications</h1>
         <p class="pub-page-intro">
-            International journal, conference, and book publications from L.O.V.E. Lab, IIT Goa.
+            International journal, conference, book, and preprint publications from L.O.V.E. Lab, IIT Goa.
             Reference archive:
             <a href="https://sites.google.com/site/shitalap1/publications" target="_blank" rel="noopener noreferrer">
                 Shitala Prasad — Publications
             </a>.
         </p>
+
+        <div class="pub-stats">
+            <div class="pub-stat-chip"><strong id="statTotalPubs">—</strong> Publications</div>
+            <div class="pub-stat-chip"><strong id="statTotalCites">—</strong> Total Citations</div>
+            <span class="cite-sync-status" id="citeSyncStatus"></span>
+        </div>
 
         <div class="pub-controls">
             <input type="text" id="pubFilter"
@@ -250,6 +313,8 @@
                 <button type="button" class="pub-filter-btn active" onclick="setCategory('all', this)">All</button>
                 <button type="button" class="pub-filter-btn" onclick="setCategory('Journal', this)">Journal</button>
                 <button type="button" class="pub-filter-btn" onclick="setCategory('Conference', this)">Conference</button>
+                <button type="button" class="pub-filter-btn" onclick="setCategory('Book / Chapter', this)">Book / Chapter</button>
+                <button type="button" class="pub-filter-btn" onclick="setCategory('Preprint', this)">Preprint</button>
                 <button type="button" class="pub-filter-btn" onclick="setCategory('award', this)">Awarded</button>
             </div>
         </div>
@@ -266,13 +331,24 @@
 </footer>
 
 <script>
+    const CITE_CACHE_KEY = "love_lab_openalex_cites_v1";
+    const CITE_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
     let allPublications = [];
     let activeCategory = "all";
 
-    function isValidUrl(val) {
-        if (!val) return false;
+    function isValidValue(val) {
+        if (val === undefined || val === null) return false;
         const s = String(val).trim();
         return s !== "" && s !== "#" && s.toLowerCase() !== "nan";
+    }
+
+    function cleanDoi(rawDoi) {
+        if (!isValidValue(rawDoi)) return "";
+        return String(rawDoi)
+            .trim()
+            .replace(/^https?:\/\/(dx\.)?doi\.org\//i, "")
+            .trim();
     }
 
     function escapeHtml(str) {
@@ -287,7 +363,48 @@
         const t = String(rawType || "").trim();
         if (/^journal$/i.test(t)) return "Journal";
         if (/^conference$/i.test(t)) return "Conference";
+        if (/book/i.test(t)) return "Book / Chapter";
+        if (/preprint/i.test(t)) return "Preprint";
         return t || "Other";
+    }
+
+    function typeCssKey(typeNorm) {
+        if (typeNorm === "Journal") return "journal";
+        if (typeNorm === "Conference") return "conference";
+        if (typeNorm === "Book / Chapter") return "book";
+        if (typeNorm === "Preprint") return "preprint";
+        return "other";
+    }
+
+    function buildScholarUrl(pub) {
+        if (isValidValue(pub.CitesURL)) return String(pub.CitesURL).trim();
+        const q = encodeURIComponent(String(pub.Title || "").trim());
+        return `https://scholar.google.com/scholar?q=${q}`;
+    }
+
+    function readCiteCache() {
+        try {
+            const raw = localStorage.getItem(CITE_CACHE_KEY);
+            if (!raw) return {};
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === "object" ? parsed : {};
+        } catch {
+            return {};
+        }
+    }
+
+    function writeCiteCache(cache) {
+        try {
+            localStorage.setItem(CITE_CACHE_KEY, JSON.stringify(cache));
+        } catch {
+            // Ignore storage quota errors
+        }
+    }
+
+    function updateSummaryStats() {
+        document.getElementById("statTotalPubs").textContent = allPublications.length;
+        const totalCites = allPublications.reduce((sum, p) => sum + (Number(p._cites) || 0), 0);
+        document.getElementById("statTotalCites").textContent = totalCites.toLocaleString();
     }
 
     function setCategory(category, btnEl) {
@@ -304,7 +421,7 @@
 
         const filtered = allPublications.filter(pub => {
             const typeNorm = normalizeType(pub.Type);
-            const hasAward = isValidUrl(pub.Award);
+            const hasAward = isValidValue(pub.Award);
 
             const catMatch =
                 activeCategory === "all" ||
@@ -344,13 +461,16 @@
                 <div class="pub-list">
                     ${grouped[year].map(pub => {
                         const typeNorm = normalizeType(pub.Type);
-                        const typeClass = typeNorm === "Journal" ? "journal" : (typeNorm === "Conference" ? "conference" : "other");
+                        const typeClass = typeCssKey(typeNorm);
                         const source = pub.Source || pub.Publisher || "";
                         const volText = pub.Volume && !String(source).includes(String(pub.Volume)) ? ` (Vol. ${escapeHtml(pub.Volume)})` : "";
-                        const articleUrl = isValidUrl(pub.ArticleURL) ? String(pub.ArticleURL).trim() : (isValidUrl(pub.FullTextURL) ? String(pub.FullTextURL).trim() : "");
-                        const doi = isValidUrl(pub.DOI) ? String(pub.DOI).trim() : "";
-                        const award = isValidUrl(pub.Award) ? String(pub.Award).trim() : "";
-                        const status = isValidUrl(pub.Status) ? String(pub.Status).trim() : "";
+                        const articleUrl = isValidValue(pub.ArticleURL) ? String(pub.ArticleURL).trim() : (isValidValue(pub.FullTextURL) ? String(pub.FullTextURL).trim() : "");
+                        const doi = cleanDoi(pub.DOI);
+                        const award = isValidValue(pub.Award) ? String(pub.Award).trim() : "";
+                        const status = isValidValue(pub.Status) ? String(pub.Status).trim() : "";
+                        const citeCount = Number(pub._cites) || 0;
+                        const citeLabel = pub._citesLive ? `Cited by ${citeCount} (OpenAlex)` : `Cited by ${citeCount}`;
+                        const scholarUrl = buildScholarUrl(pub);
 
                         return `
                         <div class="pub-item type-${typeClass}">
@@ -358,20 +478,97 @@
                                 ${typeNorm !== "Other" ? `<span class="pub-pill pill-${typeClass}">${escapeHtml(typeNorm)}</span>` : ""}
                                 ${award ? `<span class="pub-pill pill-award">🏆 ${escapeHtml(award)}</span>` : ""}
                                 ${status ? `<span class="pub-pill pill-status">${escapeHtml(status)}</span>` : ""}
+                                <span class="pub-pill pill-cite ${pub._citesLive ? "live" : ""}" id="cite-badge-${pub._idx}" title="${pub._citesLive ? "Live citation count from OpenAlex" : "Citation count from Excel sheet"}">
+                                    ${citeLabel}
+                                </span>
                             </div>
                             <p class="pub-title">${escapeHtml(pub.Title)}</p>
                             <p class="pub-authors">${escapeHtml(pub.Authors)}</p>
                             <p class="pub-venue">${escapeHtml(source)}${volText}</p>
-                            ${(articleUrl || doi) ? `
                             <div class="pub-actions">
                                 ${articleUrl ? `<a class="pub-btn" href="${escapeHtml(articleUrl)}" target="_blank" rel="noopener noreferrer">PDF / Link</a>` : ""}
                                 ${doi ? `<a class="pub-btn" href="https://doi.org/${escapeHtml(doi)}" target="_blank" rel="noopener noreferrer">DOI</a>` : ""}
-                            </div>` : ""}
+                                <a class="pub-btn pub-btn-scholar" href="${escapeHtml(scholarUrl)}" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+                            </div>
                         </div>`;
                     }).join("")}
                 </div>
             </div>
         `).join("");
+    }
+
+    async function fetchOpenAlexCitation(doi) {
+        const url = `https://api.openalex.org/works/https://doi.org/${encodeURIComponent(doi)}?select=cited_by_count`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return typeof data.cited_by_count === "number" ? data.cited_by_count : null;
+    }
+
+    async function refreshLiveCitations() {
+        const statusEl = document.getElementById("citeSyncStatus");
+        const cache = readCiteCache();
+        const now = Date.now();
+
+        const withDoi = allPublications.filter(p => cleanDoi(p.DOI) !== "");
+        if (withDoi.length === 0) return;
+
+        let updatedCount = 0;
+        const toFetch = [];
+
+        // Apply cached counts immediately
+        withDoi.forEach(pub => {
+            const doi = cleanDoi(pub.DOI).toLowerCase();
+            const entry = cache[doi];
+            if (entry && (now - entry.ts) < CITE_CACHE_TTL_MS && typeof entry.count === "number") {
+                pub._cites = Math.max(pub._cites, entry.count);
+                pub._citesLive = true;
+                updatedCount++;
+            } else {
+                toFetch.push(pub);
+            }
+        });
+
+        updateSummaryStats();
+        renderPublications();
+
+        if (toFetch.length === 0) {
+            statusEl.textContent = `Live counts synced via OpenAlex (${updatedCount} DOIs cached)`;
+            return;
+        }
+
+        statusEl.textContent = `Updating live citations via OpenAlex (${toFetch.length} DOIs)...`;
+
+        // Fetch in small parallel batches of 5 to be polite to the API
+        const batchSize = 5;
+        for (let i = 0; i < toFetch.length; i += batchSize) {
+            const batch = toFetch.slice(i, i + batchSize);
+            await Promise.all(batch.map(async pub => {
+                const doi = cleanDoi(pub.DOI).toLowerCase();
+                try {
+                    const count = await fetchOpenAlexCitation(doi);
+                    if (count !== null) {
+                        cache[doi] = { count, ts: Date.now() };
+                        pub._cites = Math.max(pub._cites, count);
+                        pub._citesLive = true;
+                        updatedCount++;
+
+                        const badge = document.getElementById(`cite-badge-${pub._idx}`);
+                        if (badge) {
+                            badge.textContent = `Cited by ${pub._cites} (OpenAlex)`;
+                            badge.classList.add("live");
+                            badge.title = "Live citation count from OpenAlex";
+                        }
+                    }
+                } catch {
+                    // Keep Excel fallback silently on network error
+                }
+            }));
+            updateSummaryStats();
+        }
+
+        writeCiteCache(cache);
+        statusEl.textContent = `Live counts synced via OpenAlex (${updatedCount} DOIs)`;
     }
 
     async function loadPublications() {
@@ -385,9 +582,18 @@
             const arrayBuffer = await response.arrayBuffer();
             const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array" });
             const sheet = workbook.Sheets[workbook.SheetNames[0]];
-            allPublications = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+            const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
 
+            allPublications = rawRows.map((row, idx) => ({
+                ...row,
+                _idx: idx,
+                _cites: Number(row.Cites) || 0,
+                _citesLive: false
+            }));
+
+            updateSummaryStats();
             renderPublications();
+            refreshLiveCitations();
         } catch (err) {
             console.error("Error loading publications.xlsx:", err);
             container.innerHTML = `<p style="color:#dc2626;">Error loading publications: ${escapeHtml(err.message)}</p>`;
