@@ -6,6 +6,7 @@
   <title>Teaching | L.O.V.E. Lab</title>
   <link rel="stylesheet" href="assets/css/style.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 
   <style>
     :root {
@@ -15,7 +16,6 @@
       --muted: #475569;
       --border: #e2e8f0;
       --accent: #0969da;
-      --accent-hover: #0550ae;
       --accent-soft: #eff6ff;
       --badge-ongoing-bg: #dcfce7;
       --badge-ongoing-text: #166534;
@@ -275,6 +275,30 @@
       color: var(--text);
     }
 
+    .detail-links {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .detail-link-btn {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid #bfdbfe;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .detail-link-btn:hover {
+      background: #dbeafe;
+    }
+
     /* Full Course Table */
     .table-section {
       background: var(--surface);
@@ -331,6 +355,16 @@
       background: #f8fafc;
     }
 
+    .status-msg {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status-error {
+      color: #dc2626;
+      font-size: 14px;
+    }
+
     @media (max-width: 600px) {
       .pill-section {
         padding: 18px;
@@ -380,11 +414,11 @@
 
     <div class="stats-grid" aria-label="Teaching summary">
       <div class="stat-card">
-        <div class="stat-value" id="statTotal">6</div>
+        <div class="stat-value" id="statTotal">—</div>
         <div class="stat-label">Total Courses</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value" id="statOngoing">3</div>
+        <div class="stat-value" id="statOngoing">—</div>
         <div class="stat-label">Ongoing Courses</div>
       </div>
       <div class="stat-card">
@@ -411,7 +445,9 @@
 
       <p class="pill-hint">Click any course pill below to view its term, target audience, and venue.</p>
 
-      <div class="pill-container" id="coursePills"></div>
+      <div class="pill-container" id="coursePills">
+        <span class="status-msg">Loading teaching records...</span>
+      </div>
 
       <div class="course-details" id="courseDetails" hidden>
         <div class="detail-header">
@@ -432,6 +468,7 @@
             <div class="detail-item-value" id="detailVenue"></div>
           </div>
         </div>
+        <div class="detail-links" id="detailLinks" hidden></div>
       </div>
     </div>
 
@@ -450,7 +487,11 @@
               <th>Status</th>
             </tr>
           </thead>
-          <tbody id="courseTableBody"></tbody>
+          <tbody id="courseTableBody">
+            <tr>
+              <td colspan="5" class="status-msg">Loading teaching records...</td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -464,50 +505,9 @@
 </footer>
 
 <script>
-  const courses = [
-    {
-      title: "Digital Image Processing with Python",
-      term: "Since Spring 2026",
-      offeredTo: "Undergraduate and Postgraduate",
-      venue: "IIT Goa",
-      ongoing: true
-    },
-    {
-      title: "Deep Learning for Computer Vision",
-      term: "Since Spring 2023",
-      offeredTo: "Undergraduate and Postgraduate",
-      venue: "IIT Goa",
-      ongoing: true
-    },
-    {
-      title: "Ocean Vision AI",
-      term: "Since Autumn 2025",
-      offeredTo: "Undergraduate and Postgraduate",
-      venue: "IIT Goa",
-      ongoing: true
-    },
-    {
-      title: "Machine Learning",
-      term: "Spring 2025",
-      offeredTo: "Postgraduate",
-      venue: "IIT Goa",
-      ongoing: false
-    },
-    {
-      title: "Operating System",
-      term: "Autumn 2023",
-      offeredTo: "Undergraduate",
-      venue: "IIT Goa",
-      ongoing: false
-    },
-    {
-      title: "Responsible and Safe AI System",
-      term: "Autumn 2024",
-      offeredTo: "PhD",
-      venue: "IIT Goa",
-      ongoing: false
-    }
-  ];
+  let courses = [];
+  let currentFilter = "All";
+  let activeTitle = null;
 
   const pillContainer = document.getElementById("coursePills");
   const detailsCard = document.getElementById("courseDetails");
@@ -516,38 +516,98 @@
   const detailOfferedTo = document.getElementById("detailOfferedTo");
   const detailVenue = document.getElementById("detailVenue");
   const detailStatus = document.getElementById("detailStatus");
+  const detailLinks = document.getElementById("detailLinks");
   const tableBody = document.getElementById("courseTableBody");
   const filterButtons = document.querySelectorAll(".filter-btn");
 
-  document.getElementById("statTotal").textContent = courses.length;
-  document.getElementById("statOngoing").textContent = courses.filter(c => c.ongoing).length;
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-  let currentFilter = "All";
-  let activeTitle = null;
+  function isValidUrl(val) {
+    if (!val) return false;
+    const s = String(val).trim();
+    return s !== "" && s !== "#";
+  }
+
+  // Normalize row keys so minor spacing/casing differences in Excel don't break the page
+  function getField(row, ...candidates) {
+    const keys = Object.keys(row);
+    for (const candidate of candidates) {
+      const target = candidate.toLowerCase().replace(/\s+/g, "");
+      const matchKey = keys.find(k => k.toLowerCase().replace(/\s+/g, "") === target);
+      if (matchKey && row[matchKey] !== undefined && row[matchKey] !== null) {
+        const val = String(row[matchKey]).trim();
+        if (val !== "") return val;
+      }
+    }
+    return "";
+  }
+
+  function determineOngoing(term, rawStatus) {
+    if (rawStatus) {
+      return /ongoing|active|current/i.test(rawStatus);
+    }
+    return /\b(since|ongoing|current)\b/i.test(term);
+  }
 
   function getFilteredCourses() {
     if (currentFilter === "All") return courses;
     if (currentFilter === "Ongoing") return courses.filter(c => c.ongoing);
-    return courses.filter(c => c.offeredTo.includes(currentFilter));
+    return courses.filter(c => c.offeredTo.toLowerCase().includes(currentFilter.toLowerCase()));
   }
 
   function showDetails(course) {
     detailTitle.textContent = course.title;
-    detailTerm.textContent = course.term;
-    detailOfferedTo.textContent = course.offeredTo;
-    detailVenue.textContent = course.venue;
+    detailTerm.textContent = course.term || "—";
+    detailOfferedTo.textContent = course.offeredTo || "—";
+    detailVenue.textContent = course.venue || "—";
     detailStatus.textContent = course.ongoing ? "Ongoing" : "Completed";
     detailStatus.className = "status-badge " + (course.ongoing ? "status-ongoing" : "status-past");
+
+    // Render optional Link1 / Link2 buttons if present in the Excel sheet
+    detailLinks.innerHTML = "";
+    const links = [
+      { text: course.link1Text, url: course.link1Url },
+      { text: course.link2Text, url: course.link2Url }
+    ].filter(l => l.text && isValidUrl(l.url));
+
+    if (links.length > 0) {
+      links.forEach(l => {
+        const a = document.createElement("a");
+        a.className = "detail-link-btn";
+        a.href = l.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = l.text;
+        detailLinks.appendChild(a);
+      });
+      detailLinks.hidden = false;
+    } else {
+      detailLinks.hidden = true;
+    }
+
     detailsCard.hidden = false;
   }
 
   function render() {
     const filtered = getFilteredCourses();
 
+    // Update pills
     pillContainer.innerHTML = "";
     if (!filtered.some(c => c.title === activeTitle)) {
       activeTitle = null;
       detailsCard.hidden = true;
+    }
+
+    if (filtered.length === 0) {
+      pillContainer.innerHTML = '<span class="status-msg">No courses match this filter.</span>';
+      tableBody.innerHTML = '<tr><td colspan="5" class="status-msg">No courses match this filter.</td></tr>';
+      return;
     }
 
     filtered.forEach(course => {
@@ -570,20 +630,74 @@
       pillContainer.appendChild(btn);
     });
 
-    tableBody.innerHTML = "";
-    filtered.forEach(course => {
-      const tr = document.createElement("tr");
+    // Update overview table
+    tableBody.innerHTML = filtered.map(course => {
       const statusClass = course.ongoing ? "status-ongoing" : "status-past";
       const statusText = course.ongoing ? "Ongoing" : "Completed";
-      tr.innerHTML = `
-        <td><strong>${course.title}</strong></td>
-        <td>${course.term}</td>
-        <td>${course.offeredTo}</td>
-        <td>${course.venue}</td>
-        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+      return `
+        <tr>
+          <td><strong>${escapeHtml(course.title)}</strong></td>
+          <td>${escapeHtml(course.term || "—")}</td>
+          <td>${escapeHtml(course.offeredTo || "—")}</td>
+          <td>${escapeHtml(course.venue || "—")}</td>
+          <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+        </tr>
       `;
-      tableBody.appendChild(tr);
-    });
+    }).join("");
+  }
+
+  async function loadTeaching() {
+    try {
+      const response = await fetch("./data/teaching.xlsx");
+      if (!response.ok) {
+        throw new Error(`Could not find ./data/teaching.xlsx (Status: ${response.status}).`);
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+      const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: "array", cellDates: true });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { raw: false, defval: "" });
+
+      courses = rows
+        .map(row => {
+          const title = getField(row, "Title", "Course", "Course Name");
+          const term = getField(row, "Term", "Semester");
+          const offeredTo = getField(row, "Offered To", "OfferedTo", "Audience", "Level");
+          const venue = getField(row, "Venue", "Institution");
+          const rawStatus = getField(row, "Status");
+          const link1Text = getField(row, "Link1_Text", "Link1 Text");
+          const link1Url = getField(row, "Link1_Url", "Link1 Url", "Link1_URL");
+          const link2Text = getField(row, "Link2_Text", "Link2 Text");
+          const link2Url = getField(row, "Link2_Url", "Link2 Url", "Link2_URL");
+
+          return {
+            title,
+            term,
+            offeredTo,
+            venue,
+            ongoing: determineOngoing(term, rawStatus),
+            link1Text,
+            link1Url,
+            link2Text,
+            link2Url
+          };
+        })
+        .filter(c => c.title !== "");
+
+      document.getElementById("statTotal").textContent = courses.length;
+      document.getElementById("statOngoing").textContent = courses.filter(c => c.ongoing).length;
+
+      if (courses.length > 0) {
+        activeTitle = courses[0].title;
+        showDetails(courses[0]);
+      }
+
+      render();
+    } catch (err) {
+      console.error("Error loading teaching.xlsx:", err);
+      pillContainer.innerHTML = `<span class="status-error">Error loading teaching data: ${escapeHtml(err.message)}</span>`;
+      tableBody.innerHTML = `<tr><td colspan="5" class="status-error">Error loading teaching data: ${escapeHtml(err.message)}</td></tr>`;
+    }
   }
 
   filterButtons.forEach(btn => {
@@ -595,9 +709,7 @@
     });
   });
 
-  activeTitle = courses[0].title;
-  showDetails(courses[0]);
-  render();
+  window.addEventListener("DOMContentLoaded", loadTeaching);
 </script>
 
 </body>
