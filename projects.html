@@ -5,8 +5,202 @@
     <title>Projects | L.O.V.E. Lab</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="assets/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #111827;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+        }
+
+        .proj-page-intro {
+            color: #6b7280;
+            font-size: 15px;
+            margin-top: -12px;
+            margin-bottom: 18px;
+        }
+
+        /* Summary Strip */
+        .proj-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .proj-stat-chip {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 13px;
+            color: #4b5563;
+        }
+
+        .proj-stat-chip strong {
+            color: #111827;
+            font-size: 15px;
+            margin-right: 4px;
+        }
+
+        /* Controls */
+        .proj-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        #projSearch {
+            padding: 10px 14px;
+            width: 320px;
+            max-width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #projSearch:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .project-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .filter-btn.active {
+            background: #111827;
+            color: #ffffff;
+            border-color: #111827;
+        }
+
+        /* Section Titles & Grid */
+        .project-section-block {
+            margin-bottom: 42px;
+        }
+
+        .project-section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111827;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 8px;
+            margin: 0 0 18px 0;
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 18px;
+        }
+
+        /* Project Cards */
+        .project-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-left: 5px solid #2563eb;
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .cat-sponsored { border-left-color: #2563eb; }
+        .cat-workshop { border-left-color: #0d9488; }
+        .cat-completed { border-left-color: #64748b; }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .proj-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .pill-ongoing { background: #dcfce7; color: #166534; }
+        .pill-completed { background: #f1f5f9; color: #475569; }
+        .pill-sponsored { background: #dbeafe; color: #1e40af; }
+        .pill-workshop { background: #ccfbf1; color: #115e59; }
+        .pill-badge { background: #f3f4f6; color: #374151; }
+
+        .project-card h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #111827;
+            line-height: 1.4;
+        }
+
+        .proj-details {
+            margin: 0;
+            font-size: 13.5px;
+            color: #374151;
+            line-height: 1.55;
+        }
+
+        .proj-details strong {
+            color: #111827;
+        }
+
+        .proj-footer-badges {
+            margin-top: auto;
+            padding-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .empty-msg {
+            color: #6b7280;
+            font-size: 14px;
+        }
+    </style>
 </head>
 
 <body>
@@ -32,21 +226,33 @@
 
 <section class="section">
     <div class="container">
-        <h1 style="font-size:32px; font-weight:600; margin-bottom:20px;">Projects</h1>
+        <h1 style="font-size:32px; font-weight:600; margin-bottom:18px;">Projects</h1>
+        <p class="proj-page-intro">
+            Sponsored research projects, workshops, symposiums, and completed initiatives led by L.O.V.E. Lab at IIT Goa.
+        </p>
 
-        <div class="project-filters" id="filter-container">
-            <button class="filter-btn active" onclick="filterProjects('ALL')">ALL</button>
-            <button class="filter-btn" onclick="filterProjects('ML')">ML</button>
-            <button class="filter-btn" onclick="filterProjects('GRAPHS')">GRAPHS</button>
-            <button class="filter-btn" onclick="filterProjects('INTERP')">INTERP</button>
-            <button class="filter-btn" onclick="filterProjects('ROBUSTNESS')">ROBUSTNESS</button>
-            <button class="filter-btn" onclick="filterProjects('NLP')">NLP</button>
-            <button class="filter-btn" onclick="filterProjects('ALIGNMENT')">ALIGNMENT</button>
-            <button class="filter-btn" onclick="filterProjects('CSS')">CSS</button>
+        <div class="proj-stats">
+            <div class="proj-stat-chip"><strong id="statTotal">—</strong> Total</div>
+            <div class="proj-stat-chip"><strong id="statSponsored">—</strong> Sponsored</div>
+            <div class="proj-stat-chip"><strong id="statWorkshops">—</strong> Workshops / Symposiums</div>
+            <div class="proj-stat-chip"><strong id="statCompleted">—</strong> Completed</div>
+        </div>
+
+        <div class="proj-controls">
+            <input type="text" id="projSearch"
+                   placeholder="Search title, investigator, funding agency..."
+                   onkeyup="renderProjects()">
+
+            <div class="project-filters" id="filter-container">
+                <button type="button" class="filter-btn active" onclick="setFilter('ALL', this)">All</button>
+                <button type="button" class="filter-btn" onclick="setFilter('Sponsored Projects', this)">Sponsored</button>
+                <button type="button" class="filter-btn" onclick="setFilter('Workshop / Lecture Series / Symposium', this)">Workshops</button>
+                <button type="button" class="filter-btn" onclick="setFilter('Completed Projects', this)">Completed</button>
+            </div>
         </div>
 
         <div id="projects-content">
-            <p>Loading projects...</p>
+            <p class="empty-msg">Loading projects...</p>
         </div>
     </div>
 </section>
@@ -56,71 +262,128 @@
 </footer>
 
 <script>
-    async function loadProjects() {
-        try {
-            const response = await fetch('./data/projects.xlsx');
-            const arrayBuffer = await response.arrayBuffer();
-            const workbook = XLSX.read(arrayBuffer);
-            const data = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { raw: false });
+    let allProjects = [];
+    let activeFilter = 'ALL';
 
-            const contentDiv = document.getElementById('projects-content');
-            contentDiv.innerHTML = '';
-
-            const grouped = data.reduce((acc, proj) => {
-                acc[proj.Category] = acc[proj.Category] || [];
-                acc[proj.Category].push(proj);
-                return acc;
-            }, {});
-
-            for (const category in grouped) {
-                let sectionHtml = `<h2 class="project-section-title">${category}</h2>`;
-                sectionHtml += `<div class="project-grid">`;
-
-                grouped[category].forEach(proj => {
-                    const badges = proj.Badges ? proj.Badges.split(',').map(b => b.trim()) : [];
-                    const tags = proj.Tags ? proj.Tags.split(',').map(t => t.trim().toUpperCase()) : [];
-                    const badgeHtml = badges.map(b => `<span class="badge">${b}</span>`).join('');
-
-                    sectionHtml += `
-                        <div class="project-card" data-tags="${tags.join(' ')}">
-                            <h3>${proj.Title || ''}</h3>
-                            <p>${proj.Description || ''}</p>
-                            ${badgeHtml}
-                        </div>`;
-                });
-
-                sectionHtml += `</div>`;
-                contentDiv.innerHTML += sectionHtml;
-            }
-        } catch (error) {
-            console.error("Error loading projects:", error);
-        }
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
     }
 
-    function filterProjects(tag) {
-        const buttons = document.querySelectorAll('.filter-btn');
-        buttons.forEach(btn => {
-            btn.classList.remove('active');
-            if (btn.innerText === tag) btn.classList.add('active');
+    function getCategoryClass(category) {
+        const c = String(category || '').toLowerCase();
+        if (c.includes('sponsored')) return 'sponsored';
+        if (c.includes('workshop') || c.includes('symposium') || c.includes('lecture')) return 'workshop';
+        return 'completed';
+    }
+
+    function setFilter(filterVal, btnEl) {
+        activeFilter = filterVal;
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        renderProjects();
+    }
+
+    function updateStats() {
+        document.getElementById('statTotal').textContent = allProjects.length;
+        document.getElementById('statSponsored').textContent = allProjects.filter(p =>
+            String(p.Category || '').toLowerCase().includes('sponsored')
+        ).length;
+        document.getElementById('statWorkshops').textContent = allProjects.filter(p =>
+            /workshop|lecture|symposium/i.test(String(p.Category || ''))
+        ).length;
+        document.getElementById('statCompleted').textContent = allProjects.filter(p =>
+            String(p.Category || '').toLowerCase().includes('completed') ||
+            String(p.Status || '').toLowerCase() === 'completed'
+        ).length;
+    }
+
+    function renderProjects() {
+        const contentDiv = document.getElementById('projects-content');
+        const query = (document.getElementById('projSearch').value || '').toLowerCase().trim();
+
+        const filtered = allProjects.filter(proj => {
+            const catMatch = activeFilter === 'ALL' || String(proj.Category || '').trim() === activeFilter;
+            const haystack = `${proj.Title || ''} ${proj.Investigators || ''} ${proj.FundingAgency || ''} ${proj.School || ''} ${proj.Tags || ''} ${proj.Badges || ''}`.toLowerCase();
+            const queryMatch = !query || haystack.includes(query);
+            return catMatch && queryMatch;
         });
 
-        const cards = document.querySelectorAll('.project-card');
-        const sections = document.querySelectorAll('.project-section-title');
+        if (filtered.length === 0) {
+            contentDiv.innerHTML = '<p class="empty-msg">No matching projects found.</p>';
+            return;
+        }
 
-        cards.forEach(card => {
-            const cardTags = card.getAttribute('data-tags').split(' ');
-            if (tag === 'ALL' || cardTags.includes(tag.toUpperCase())) {
-                card.style.display = 'block';
-            } else {
-                card.style.display = 'none';
+        // Preserve category order as they appear in Excel (latest/sponsored on top)
+        const categoryOrder = [];
+        const grouped = {};
+        filtered.forEach(proj => {
+            const cat = String(proj.Category || 'Other').trim();
+            if (!grouped[cat]) {
+                grouped[cat] = [];
+                categoryOrder.push(cat);
             }
+            grouped[cat].push(proj);
         });
 
-        sections.forEach(section => {
-            const nextGrid = section.nextElementSibling;
-            const visibleCards = nextGrid.querySelectorAll('.project-card[style="display: block;"], .project-card:not([style*="display: none"])');
-            section.style.display = visibleCards.length > 0 ? 'block' : 'none';
-        });
+        contentDiv.innerHTML = categoryOrder.map(category => `
+            <div class="project-section-block">
+                <h2 class="project-section-title">${escapeHtml(category)}</h2>
+                <div class="project-grid">
+                    ${grouped[category].map(proj => {
+                        const catClass = getCategoryClass(category);
+                        const statusText = String(proj.Status || '').trim();
+                        const statusClass = statusText.toLowerCase() === 'completed' ? 'pill-completed' : 'pill-ongoing';
+                        const badges = proj.Badges ? String(proj.Badges).split(',').map(b => b.trim()).filter(Boolean) : [];
+                        const funding = proj.FundingAgency && String(proj.FundingAgency).trim().toUpperCase() !== 'TBA'
+                            ? escapeHtml(proj.FundingAgency)
+                            : '<em>Not specified</em>';
+
+                        return `
+                        <div class="project-card cat-${catClass}">
+                            <div class="card-meta">
+                                ${statusText ? `<span class="proj-pill ${statusClass}">${escapeHtml(statusText)}</span>` : ''}
+                                ${proj.Duration ? `<span class="proj-pill pill-${catClass}">${escapeHtml(proj.Duration)}</span>` : ''}
+                            </div>
+                            <h3>${escapeHtml(proj.Title)}</h3>
+                            <p class="proj-details">
+                                ${proj.Investigators ? `<strong>PI / Co-PI(s):</strong> ${escapeHtml(proj.Investigators)}<br>` : ''}
+                                <strong>Funding Agency:</strong> ${funding}<br>
+                                ${proj.School ? `<strong>School:</strong> ${escapeHtml(proj.School)}` : ''}
+                            </p>
+                            ${badges.length > 0 ? `
+                            <div class="proj-footer-badges">
+                                ${badges.map(b => `<span class="proj-pill pill-badge">${escapeHtml(b)}</span>`).join('')}
+                            </div>` : ''}
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function loadProjects() {
+        const contentDiv = document.getElementById('projects-content');
+        try {
+            const response = await fetch('./data/projects.xlsx');
+            if (!response.ok) {
+                throw new Error(`Could not find ./data/projects.xlsx (Status: ${response.status}).`);
+            }
+
+            const arrayBuffer = await response.arrayBuffer();
+            const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            allProjects = XLSX.utils.sheet_to_json(sheet, { raw: false, defval: '' });
+
+            updateStats();
+            renderProjects();
+        } catch (error) {
+            console.error('Error loading projects:', error);
+            contentDiv.innerHTML = `<p style="color:#dc2626;">Error loading projects: ${escapeHtml(error.message)}</p>`;
+        }
     }
 
     window.addEventListener('DOMContentLoaded', loadProjects);
